@@ -47,11 +47,12 @@ La méthode classique reste possible : renseigner `SUPABASE_SECRET_KEY` (clé `s
 
 Sur la page du projet, ouvrez le bouton **Connect** (en haut) :
 
-| Information                                | Où la trouver                                  | Sert à                                                       |
-| ------------------------------------------ | ---------------------------------------------- | ------------------------------------------------------------ |
-| Chaîne **Session pooler** (port **5432**)  | Connect → Connection string → _Session pooler_ | `DATABASE_URL` sur Vercel, migrations et création de l'admin |
-| URL du projet (`https://xxxx.supabase.co`) | Project settings → Data API                    | `SUPABASE_URL`                                               |
-| Clé secrète **`sb_secret_…`**              | Project settings → API Keys → _Secret keys_    | `SUPABASE_SECRET_KEY`                                        |
+| Information                                   | Où la trouver                                      | Sert à                                                    |
+| --------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------- |
+| Chaîne **Transaction pooler** (port **6543**) | Connect → Connection string → _Transaction pooler_ | `DATABASE_URL` sur Vercel                                 |
+| Chaîne **Session pooler** (port **5432**)     | Connect → Connection string → _Session pooler_     | migrations et création de l'admin depuis votre ordinateur |
+| URL du projet (`https://xxxx.supabase.co`)    | Project settings → Data API                        | `SUPABASE_URL`                                            |
+| Clé secrète **`sb_secret_…`**                 | Project settings → API Keys → _Secret keys_        | `SUPABASE_SECRET_KEY`                                     |
 
 Remplacez `[YOUR-PASSWORD]` dans les chaînes de connexion par le mot de passe de l'étape 1.
 
@@ -76,7 +77,7 @@ DATABASE_URL="<chaîne Session pooler>" npm run db:migrate
 
 Les migrations créent les 8 tables et activent le **RLS** sur chacune. Le site se connecte directement en tant que propriétaire des tables, donc il n'est pas concerné. En revanche, l'API REST automatique de Supabase ne peut ni lire ni écrire ces données.
 
-> Utilisez la chaîne **Session pooler** (port 5432), pour les migrations comme pour le site. La connexion directe n'est souvent joignable qu'en IPv6. N'utilisez pas le _Transaction pooler_ (port 6543) pour le site : avec ce mode, des requêtes restaient bloquées côté base (« ClientRead ») jusqu'à figer toutes les pages du back-office.
+> Utilisez la chaîne **Session pooler** pour les migrations. Le site, lui, utilise le _Transaction pooler_ : le mode session est limité à 15 connexions, vite atteintes par les fonctions Vercel. Le site se connecte avec node-postgres (`pg`), qui envoie une requête à la fois par connexion : c'est ce qu'attend ce pooler. Gardez `?sslmode=require` à la fin de `DATABASE_URL` : la connexion est alors chiffrée (le certificat du pooler n'est pas vérifié, comme avec `sslmode=require` de libpq). La connexion directe n'est souvent joignable qu'en IPv6.
 
 ## Étape 3 — Créer le compte administrateur
 
@@ -96,7 +97,7 @@ Le script demande l'e-mail et le mot de passe (12 caractères minimum, saisie ma
 
 | Variable                  | Valeur                                                                                                     |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`            | chaîne **Session pooler** (port 5432)                                                                      |
+| `DATABASE_URL`            | chaîne **Transaction pooler** (port 6543), suivie de `?sslmode=require`                                    |
 | `STORAGE_DRIVER`          | `supabase`                                                                                                 |
 | `SUPABASE_URL`            | `https://xxxx.supabase.co`                                                                                 |
 | `SUPABASE_SECRET_KEY`     | clé `sb_secret_…` (ou, à la place, `SUPABASE_PHOTO_FUNCTION_SECRET` : voir « Accès utilisés par le site ») |

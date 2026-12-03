@@ -16,7 +16,7 @@ Un back-office protégé (`/admin`) permet au gérant de gérer les produits, le
 
 ## Stack
 
-Next.js 16 (App Router, Cache Components) · React 19 · TypeScript strict · Tailwind CSS 4 · PostgreSQL + Drizzle ORM · Zod · sharp (photos converties en WebP) · Vitest · Playwright. Hébergement prévu : Vercel (site) + Supabase (base de données et photos).
+Next.js 16 (App Router, Cache Components) · React 19 · TypeScript strict · Tailwind CSS 4 · PostgreSQL + Drizzle ORM (node-postgres) · Zod · sharp (photos converties en WebP) · Vitest · Playwright. Hébergement prévu : Vercel (site) + Supabase (base de données et photos).
 
 ## Démarrer en local
 
