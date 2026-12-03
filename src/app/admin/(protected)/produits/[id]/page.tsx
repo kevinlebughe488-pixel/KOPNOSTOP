@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ImageManager } from "@/components/admin/image-manager";
 import { ProductForm } from "@/components/admin/product-form";
 import { ProductStatusActions } from "@/components/admin/product-status-actions";
@@ -14,10 +15,23 @@ export const instant = false;
 
 export const metadata: Metadata = { title: "Modifier le produit" };
 
-export default async function EditProductPage({
+/**
+ * `params` est lu dans un <Suspense> propre à la page, pas en tête du composant :
+ * la route n'a pas de generateStaticParams, son squelette statique est construit sans
+ * connaître l'identifiant. Lire `params` hors Suspense bloquait l'affichage sur Vercel.
+ */
+export default function EditProductPage({
   params,
   searchParams,
 }: PageProps<"/admin/produits/[id]">) {
+  return (
+    <Suspense fallback={<p className="text-sm text-zinc-500">Chargement du produit…</p>}>
+      <EditProduct params={params} searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function EditProduct({ params, searchParams }: PageProps<"/admin/produits/[id]">) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const [product, attributes] = await Promise.all([getAdminProduct(id), listAttributes()]);
   if (!product) notFound();
