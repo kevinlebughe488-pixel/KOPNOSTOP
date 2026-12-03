@@ -16,10 +16,8 @@ export const instant = false;
 export const metadata: Metadata = { title: "Modifier le produit" };
 
 /**
- * L'identifiant est passé dans l'adresse (`?id=…`) et non dans un segment dynamique
- * (`/admin/produits/[id]`) : sur Vercel, une fois le squelette statique de la route
- * dynamique en cache, le contenu de la fiche ne s'affichait plus (flux resté ouvert),
- * alors que les pages à adresse fixe comme celle-ci fonctionnent normalement.
+ * Fiche d'un produit : l'identifiant est passé dans l'adresse (`?id=…`), lu dans un
+ * <Suspense> propre à la page (donnée de la requête, jamais dans le squelette statique).
  */
 export default function EditProductPage({ searchParams }: PageProps<"/admin/produits/modifier">) {
   return (
