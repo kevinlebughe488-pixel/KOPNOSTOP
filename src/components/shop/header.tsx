@@ -48,7 +48,12 @@ function NavLinks({
 
 function StaticLinks(props: Parameters<typeof NavLinks>[0]) {
   return props.items.map((item) => (
-    <Link key={item.href} href={item.href} tabIndex={props.tabIndex} className={`${props.className} ${props.idleClass}`}>
+    <Link
+      key={item.href}
+      href={item.href}
+      tabIndex={props.tabIndex}
+      className={`${props.className} ${props.idleClass}`}
+    >
       {item.label}
     </Link>
   ));
@@ -69,7 +74,7 @@ export function Logo({ className = "" }: { className?: string }) {
       alt="KOPNOSTOP"
       width={1087}
       height={439}
-      priority
+      loading="eager"
       className={`h-auto ${className}`}
     />
   );
@@ -89,10 +94,10 @@ export function SiteHeader({ instagramHandle }: { instagramHandle: string }) {
 
   return (
     <>
-      <div className="bg-white py-2 text-center text-ink">
+      <div className="text-ink bg-white py-2 text-center">
         <p className="eyebrow text-[10px]">Commande simple et rapide sur WhatsApp</p>
       </div>
-      <header className="sticky top-0 z-40 border-b border-line bg-ink/90 backdrop-blur-md">
+      <header className="border-line bg-ink/90 sticky top-0 z-40 border-b backdrop-blur-md">
         <div className="mx-auto grid h-16 max-w-[1400px] grid-cols-[1fr_auto_1fr] items-center px-4 md:h-20 md:px-8">
           <div className="flex items-center gap-6">
             <button
@@ -131,7 +136,7 @@ export function SiteHeader({ instagramHandle }: { instagramHandle: string }) {
               <BagIcon />
               {ready && count > 0 && (
                 <span
-                  className="absolute top-0.5 right-0 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-violet px-1 text-[10px] font-bold text-ink"
+                  className="bg-violet text-ink absolute top-0.5 right-0 grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[10px] font-bold"
                   data-testid="cart-count"
                 >
                   {count}
@@ -144,7 +149,7 @@ export function SiteHeader({ instagramHandle }: { instagramHandle: string }) {
 
       {/* Menu mobile */}
       <div
-        className={`fixed inset-0 z-50 bg-ink transition-opacity duration-200 md:hidden ${
+        className={`bg-ink fixed inset-0 z-50 transition-opacity duration-200 md:hidden ${
           open ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         aria-hidden={!open}
@@ -171,7 +176,7 @@ export function SiteHeader({ instagramHandle }: { instagramHandle: string }) {
             target="_blank"
             rel="noopener noreferrer"
             tabIndex={open ? 0 : -1}
-            className="eyebrow absolute bottom-10 left-4 flex items-center gap-2 text-mute"
+            className="eyebrow text-mute absolute bottom-10 left-4 flex items-center gap-2"
           >
             <InstagramIcon size={16} /> @{instagramHandle}
           </a>

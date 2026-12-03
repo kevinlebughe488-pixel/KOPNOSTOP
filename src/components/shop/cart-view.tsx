@@ -13,7 +13,11 @@ export function CartView() {
   const { lines, notices, error, dismissNotices } = useResolvedCart();
 
   if (error) {
-    return <p className="mt-10 text-mute">Impossible de vérifier le panier. Vérifie ta connexion et recharge la page.</p>;
+    return (
+      <p className="text-mute mt-10">
+        Impossible de vérifier le panier. Vérifie ta connexion et recharge la page.
+      </p>
+    );
   }
   if (!cart.ready || lines === null) {
     return (
@@ -26,9 +30,9 @@ export function CartView() {
     return (
       <div className="mt-10">
         <CartNotices notices={notices} onDismiss={dismissNotices} />
-        <div className="border border-line px-6 py-16 text-center">
+        <div className="border-line border px-6 py-16 text-center">
           <p className="text-lg font-semibold">Ton panier est vide.</p>
-          <p className="mt-1 text-sm text-mute">Choisis une pièce, elle t&apos;attendra ici.</p>
+          <p className="text-mute mt-1 text-sm">Choisis une pièce, elle t&apos;attendra ici.</p>
           <Link href="/boutique" className="btn-primary mt-8">
             Voir la boutique
           </Link>
@@ -44,7 +48,7 @@ export function CartView() {
     <div className="mt-10 grid gap-10 md:grid-cols-[1fr_340px] md:gap-14">
       <div>
         <CartNotices notices={notices} onDismiss={dismissNotices} />
-        <ul className="divide-y divide-line border-y border-line">
+        <ul className="divide-line border-line divide-y border-y">
           {lines.map((line) => (
             <CartLineItem
               key={line.variantId}
@@ -56,7 +60,7 @@ export function CartView() {
         </ul>
       </div>
 
-      <aside className="h-fit border border-line p-6 md:sticky md:top-28">
+      <aside className="border-line h-fit border p-6 md:sticky md:top-28">
         <h2 className="eyebrow text-mute">Résumé</h2>
         <dl className="mt-5 space-y-3 text-sm">
           <div className="flex justify-between">
@@ -69,15 +73,20 @@ export function CartView() {
             <dt className="text-mute">Livraison</dt>
             <dd className="text-right">À convenir sur WhatsApp</dd>
           </div>
-          <div className="flex justify-between border-t border-line pt-4 text-base font-semibold">
+          <div className="border-line flex justify-between border-t pt-4 text-base font-semibold">
             <dt>Total</dt>
-            <dd className="tabular-nums" data-testid="cart-total">{formatPrice(total)}</dd>
+            <dd className="tabular-nums" data-testid="cart-total">
+              {formatPrice(total)}
+            </dd>
           </div>
         </dl>
         <Link href="/commande" className="btn-primary mt-6 w-full">
           Récapitulatif <ArrowRightIcon size={16} />
         </Link>
-        <Link href="/boutique" className="mt-4 block text-center text-xs text-mute underline-offset-4 hover:text-white hover:underline">
+        <Link
+          href="/boutique"
+          className="text-mute mt-4 block text-center text-xs underline-offset-4 hover:text-white hover:underline"
+        >
           Continuer mes achats
         </Link>
       </aside>

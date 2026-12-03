@@ -1,18 +1,17 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
-import bcrypt from "bcryptjs";
 import { and, eq, gt, lt, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { db } from "@/db";
 import { admins, sessions } from "@/db/schema";
+import { verifyPassword } from "@/lib/password";
 
 export const SESSION_COOKIE = "kns_admin";
 const SESSION_DAYS = 7;
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCK_MINUTES = 15;
-const BCRYPT_COST = 12;
 /** Comparé quand l'e-mail n'existe pas, pour que la réponse prenne le même temps. */
 const DUMMY_HASH = "$2b$12$RUDgFllxBduEj4XvD0PsBecN1aGmjUNiwx3IK1iMdZug8jAI3v1C2";
 
@@ -20,11 +19,8 @@ export type CurrentAdmin = { id: string; email: string };
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
-export function hashPassword(password: string) {
-  return bcrypt.hash(password, BCRYPT_COST);
-}
-
-export type LoginResult = { ok: true; adminId: string } | { ok: false; reason: "invalid" | "locked" };
+export type LoginResult =
+  { ok: true; adminId: string } | { ok: false; reason: "invalid" | "locked" };
 
 export async function verifyCredentials(email: string, password: string): Promise<LoginResult> {
   const admin = await db.query.admins.findFirst({
@@ -32,14 +28,14 @@ export async function verifyCredentials(email: string, password: string): Promis
   });
 
   if (!admin) {
-    await bcrypt.compare(password, DUMMY_HASH);
+    await verifyPassword(password, DUMMY_HASH);
     return { ok: false, reason: "invalid" };
   }
   if (admin.lockedUntil && admin.lockedUntil > new Date()) {
     return { ok: false, reason: "locked" };
   }
 
-  if (!(await bcrypt.compare(password, admin.passwordHash))) {
+  if (!(await verifyPassword(password, admin.passwordHash))) {
     // Incrément atomique : des tentatives simultanées ne peuvent pas contourner le compteur.
     const [row] = await db
       .update(admins)
@@ -68,7 +64,9 @@ export async function createSession(adminId: string) {
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 86_400_000);
 
-  await db.delete(sessions).where(and(eq(sessions.adminId, adminId), lt(sessions.expiresAt, new Date())));
+  await db
+    .delete(sessions)
+    .where(and(eq(sessions.adminId, adminId), lt(sessions.expiresAt, new Date())));
   await db.insert(sessions).values({ id: hashToken(token), adminId, expiresAt });
 
   (await cookies()).set(SESSION_COOKIE, token, {
@@ -96,7 +94,8 @@ export const getCurrentAdmin = cache(async (): Promise<CurrentAdmin | null> => {
     .select({ id: admins.id, email: admins.email })
     .from(sessions)
     .innerJoin(admins, eq(admins.id, sessions.adminId))
-    .where(and(eq(sessions.id, hashToken(token)), gt(sessions.expiresAt, new Date())))
+    // now() côté base : pas d'horloge JS pendant le rendu (requis par Cache Components)
+    .where(and(eq(sessions.id, hashToken(token)), gt(sessions.expiresAt, sql`now()`)))
     .limit(1);
 
   return row ?? null;

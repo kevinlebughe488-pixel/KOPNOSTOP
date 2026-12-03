@@ -28,10 +28,7 @@ export function useResolvedCart() {
   useEffect(() => {
     if (!cart.ready) return;
     const current = JSON.parse(key) as typeof cart.lines;
-    if (current.length === 0) {
-      setLines([]);
-      return;
-    }
+    if (current.length === 0) return;
     const id = ++request.current;
     resolveCartAction(current)
       .then((res) => {
@@ -50,11 +47,13 @@ export function useResolvedCart() {
 
   // Affichage immédiat des changements locaux (quantité, suppression) sans attendre le serveur
   const display =
-    lines === null
-      ? null
-      : lines
-          .filter((l) => cart.quantityOf(l.variantId) > 0)
-          .map((l) => ({ ...l, quantity: Math.min(cart.quantityOf(l.variantId), l.stock) }));
+    cart.ready && cart.lines.length === 0
+      ? []
+      : lines === null
+        ? null
+        : lines
+            .filter((l) => cart.quantityOf(l.variantId) > 0)
+            .map((l) => ({ ...l, quantity: Math.min(cart.quantityOf(l.variantId), l.stock) }));
 
   return { lines: display, notices, error, dismissNotices: () => setNotices([]) };
 }

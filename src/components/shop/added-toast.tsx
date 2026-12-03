@@ -13,7 +13,7 @@ export function AddedToast() {
   return (
     <div
       role="status"
-      className="fixed inset-x-3 bottom-3 z-50 animate-fade-up border border-line bg-ink-2 p-4 shadow-2xl md:inset-x-auto md:top-24 md:right-6 md:bottom-auto md:w-[360px]"
+      className="animate-fade-up border-line bg-ink-2 fixed inset-x-3 bottom-3 z-50 border p-4 shadow-2xl md:inset-x-auto md:top-24 md:right-6 md:bottom-auto md:w-[360px]"
     >
       <div className="flex items-start gap-3">
         {lastAdded.imageUrl && (
@@ -22,19 +22,24 @@ export function AddedToast() {
             alt=""
             width={56}
             height={70}
-            className="h-[70px] w-14 bg-tile object-cover"
+            className="bg-tile h-[70px] w-14 object-cover"
           />
         )}
         <div className="min-w-0 flex-1">
-          <p className="eyebrow flex items-center gap-1.5 text-violet">
+          <p className="eyebrow text-violet flex items-center gap-1.5">
             <CheckIcon size={14} /> Ajouté au panier
           </p>
           <p className="mt-1 truncate text-sm font-semibold">{lastAdded.productName}</p>
-          <p className="text-xs text-mute">
+          <p className="text-mute text-xs">
             {lastAdded.detail} · Qté {lastAdded.quantity}
           </p>
         </div>
-        <button type="button" onClick={dismissAdded} aria-label="Fermer" className="-m-1 p-1 text-mute">
+        <button
+          type="button"
+          onClick={dismissAdded}
+          aria-label="Fermer"
+          className="text-mute -m-1 p-1"
+        >
           <CloseIcon size={16} />
         </button>
       </div>

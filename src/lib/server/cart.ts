@@ -63,7 +63,10 @@ export async function resolveCart(cart: CartLine[]): Promise<ResolvedCart> {
     const r = byId.get(item.variantId);
 
     if (!r || r.status !== "active") {
-      notices.push({ variantId: item.variantId, message: "Un article n'est plus disponible et a été retiré." });
+      notices.push({
+        variantId: item.variantId,
+        message: "Un article n'est plus disponible et a été retiré.",
+      });
       continue;
     }
     const label = `${r.productName} (${r.colorName}, ${r.sizeLabel})`;

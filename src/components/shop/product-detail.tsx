@@ -16,7 +16,7 @@ export function ProductDetail({ product }: { product: CatalogProduct }) {
   const defaultColor = product.colors.find((c) => c.inStock) ?? product.colors[0];
   const [colorId, setColorId] = useState<string | undefined>(defaultColor?.id);
   const [sizeId, setSizeId] = useState<string | null>(null);
-  const [qty, setQty] = useState(1);
+  const [rawQty, setQty] = useState(1);
   const [slide, setSlide] = useState(0);
   const ctaRef = useRef<HTMLDivElement>(null);
   const [ctaVisible, setCtaVisible] = useState(true);
@@ -43,9 +43,8 @@ export function ProductDetail({ product }: { product: CatalogProduct }) {
     setQty(1);
   };
 
-  useEffect(() => {
-    if (qty > Math.max(1, available)) setQty(Math.max(1, available));
-  }, [available, qty]);
+  // La quantité choisie ne dépasse jamais ce qui reste disponible
+  const qty = Math.min(rawQty, Math.max(1, available));
 
   // Barre d'achat fixe sur mobile quand le bouton principal sort de l'écran
   useEffect(() => {
@@ -91,17 +90,20 @@ export function ProductDetail({ product }: { product: CatalogProduct }) {
           data-testid="gallery"
         >
           {images.length === 0 && (
-            <div className="grid aspect-[4/5] w-full shrink-0 place-items-center bg-tile text-sm text-white/50">
+            <div className="bg-tile grid aspect-[4/5] w-full shrink-0 place-items-center text-sm text-white/50">
               Photo à venir
             </div>
           )}
           {images.map((img, i) => (
-            <div key={img.url + i} className="relative aspect-[4/5] w-full shrink-0 snap-center bg-tile">
+            <div
+              key={img.url + i}
+              className="bg-tile relative aspect-[4/5] w-full shrink-0 snap-center"
+            >
               <Image
                 src={img.url}
                 alt={img.alt}
                 fill
-                priority={i === 0}
+                loading={i === 0 ? "eager" : "lazy"}
                 sizes="(min-width: 768px) 58vw, 100vw"
                 className="object-cover"
               />
@@ -111,7 +113,10 @@ export function ProductDetail({ product }: { product: CatalogProduct }) {
         {images.length > 1 && (
           <div className="mt-3 flex justify-center gap-1.5 md:hidden" aria-hidden="true">
             {images.map((_, i) => (
-              <span key={i} className={`h-1 w-5 transition-colors ${i === slide ? "bg-white" : "bg-white/25"}`} />
+              <span
+                key={i}
+                className={`h-1 w-5 transition-colors ${i === slide ? "bg-white" : "bg-white/25"}`}
+              />
             ))}
           </div>
         )}
@@ -120,10 +125,15 @@ export function ProductDetail({ product }: { product: CatalogProduct }) {
       {/* Informations et choix */}
       <div className="px-4 pt-6 pb-16 md:sticky md:top-28 md:self-start md:px-0 md:pt-0">
         <nav className="eyebrow text-mute" aria-label="Fil d'Ariane">
-          <Link href="/boutique" className="hover:text-white">Boutique</Link> / <span className="text-white/60">{product.name}</span>
+          <Link href="/boutique" className="hover:text-white">
+            Boutique
+          </Link>{" "}
+          / <span className="text-white/60">{product.name}</span>
         </nav>
         <h1 className="display mt-3 text-5xl md:text-6xl">{product.name}</h1>
-        <p className="mt-3 text-xl" data-testid="price">{formatPrice(product.priceCents)}</p>
+        <p className="mt-3 text-xl" data-testid="price">
+          {formatPrice(product.priceCents)}
+        </p>
 
         {/* Couleur */}
         {product.colors.length > 0 && (
@@ -143,9 +153,15 @@ export function ProductDetail({ product }: { product: CatalogProduct }) {
                     c.id === colorId ? "border-white" : "border-line hover:border-white/60"
                   }`}
                 >
-                  <span className="h-7 w-7 border border-white/30" style={{ backgroundColor: c.hex }} />
+                  <span
+                    className="h-7 w-7 border border-white/30"
+                    style={{ backgroundColor: c.hex }}
+                  />
                   {!c.inStock && (
-                    <span aria-hidden="true" className="absolute h-px w-[140%] rotate-45 bg-white/70" />
+                    <span
+                      aria-hidden="true"
+                      className="absolute h-px w-[140%] rotate-45 bg-white/70"
+                    />
                   )}
                 </button>
               ))}
@@ -174,9 +190,9 @@ export function ProductDetail({ product }: { product: CatalogProduct }) {
                     aria-label={`Taille ${s.label}${out ? " (indisponible)" : ""}`}
                     className={`h-12 border text-sm font-semibold transition-colors ${
                       s.id === sizeId
-                        ? "border-white bg-white text-ink"
+                        ? "text-ink border-white bg-white"
                         : out
-                          ? "cursor-not-allowed border-line text-white/25 line-through"
+                          ? "border-line cursor-not-allowed text-white/25 line-through"
                           : "border-line hover:border-white"
                     }`}
                   >
@@ -197,21 +213,23 @@ export function ProductDetail({ product }: { product: CatalogProduct }) {
 
         {/* Quantité + ajout */}
         <div ref={ctaRef} className="mt-4 flex gap-2">
-          <div className="flex h-12 items-center border border-line">
+          <div className="border-line flex h-12 items-center border">
             <button
               type="button"
               className="grid h-full w-11 place-items-center disabled:opacity-30"
-              onClick={() => setQty((q) => Math.max(1, q - 1))}
+              onClick={() => setQty(Math.max(1, qty - 1))}
               disabled={qty <= 1}
               aria-label="Diminuer la quantité"
             >
               <MinusIcon size={16} />
             </button>
-            <span className="w-8 text-center text-sm font-semibold tabular-nums" data-testid="qty">{qty}</span>
+            <span className="w-8 text-center text-sm font-semibold tabular-nums" data-testid="qty">
+              {qty}
+            </span>
             <button
               type="button"
               className="grid h-full w-11 place-items-center disabled:opacity-30"
-              onClick={() => setQty((q) => Math.min(available, q + 1))}
+              onClick={() => setQty(Math.min(available, qty + 1))}
               disabled={!variant || qty >= available}
               aria-label="Augmenter la quantité"
             >
@@ -229,16 +247,18 @@ export function ProductDetail({ product }: { product: CatalogProduct }) {
           </button>
         </div>
 
-        <p className="mt-4 flex items-center gap-2 text-xs text-mute">
+        <p className="text-mute mt-4 flex items-center gap-2 text-xs">
           <WhatsappIcon size={14} /> Commande finalisée sur WhatsApp · aucun paiement en ligne
         </p>
 
         {product.description && (
-          <div className="mt-10 border-t border-line pt-6">
+          <div className="border-line mt-10 border-t pt-6">
             <h2 className="eyebrow text-mute">Description</h2>
             <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-white/80">
               {product.description.split(/\n{2,}/).map((para, i) => (
-                <p key={i} className="whitespace-pre-line">{para}</p>
+                <p key={i} className="whitespace-pre-line">
+                  {para}
+                </p>
               ))}
             </div>
           </div>
@@ -247,13 +267,17 @@ export function ProductDetail({ product }: { product: CatalogProduct }) {
 
       {/* Barre d'achat fixe (mobile) */}
       <div
-        className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ink/95 p-3 backdrop-blur transition-transform duration-300 md:hidden ${
+        className={`border-line bg-ink/95 fixed inset-x-0 bottom-0 z-30 border-t p-3 backdrop-blur transition-transform duration-300 md:hidden ${
           ctaVisible || cart.lastAdded ? "translate-y-full" : "translate-y-0"
         }`}
       >
         <button
           type="button"
-          onClick={() => (variant ? addToCart() : ctaRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }))}
+          onClick={() =>
+            variant
+              ? addToCart()
+              : ctaRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })
+          }
           disabled={ctaDisabled && Boolean(variant)}
           className="btn-primary w-full text-[12px]"
           tabIndex={ctaVisible ? -1 : 0}

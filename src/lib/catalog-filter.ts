@@ -10,14 +10,11 @@ export type CatalogFilters = {
   dispo?: boolean;
 };
 
-const fold = (s: string) =>
-  s
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
+const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 export function readFilters(params: Record<string, string | string[] | undefined>): CatalogFilters {
-  const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
+  const one = (v: string | string[] | undefined) =>
+    (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
   return {
     q: one(params.q)?.slice(0, 80),
     couleur: one(params.couleur),

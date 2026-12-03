@@ -4,10 +4,10 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import {
@@ -44,41 +44,51 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-function readStorage(): CartLine[] {
+/* Panier stocké dans localStorage, lu via useSyncExternalStore (synchro entre onglets incluse). */
+let memoryFallback = "[]"; // navigation privée / stockage indisponible
+const listeners = new Set<() => void>();
+
+function readRaw(): string {
   try {
-    return parseStoredCart(window.localStorage.getItem(STORAGE_KEY));
+    return window.localStorage.getItem(STORAGE_KEY) ?? "[]";
   } catch {
-    return [];
+    return memoryFallback;
   }
 }
 
+function writeLines(lines: CartLine[]) {
+  const raw = JSON.stringify(lines);
+  memoryFallback = raw;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, raw);
+  } catch {
+    /* le panier reste en mémoire pour cet onglet */
+  }
+  listeners.forEach((l) => l());
+}
+
+function subscribe(onChange: () => void) {
+  listeners.add(onChange);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === STORAGE_KEY) onChange();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(onChange);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [lines, setLines] = useState<CartLine[]>([]);
-  const [ready, setReady] = useState(false);
+  // null côté serveur et pendant l'hydratation : le panier n'est pas encore connu
+  const raw = useSyncExternalStore(subscribe, readRaw, () => null);
+  const ready = raw !== null;
+  const lines = useMemo(() => parseStoredCart(raw), [raw]);
   const [lastAdded, setLastAdded] = useState<AddedItem | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Lecture initiale + synchronisation entre onglets
-  useEffect(() => {
-    setLines(readStorage());
-    setReady(true);
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY) setLines(readStorage());
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
-
   const update = useCallback((fn: (prev: CartLine[]) => CartLine[]) => {
-    setLines((prev) => {
-      const next = fn(prev);
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        /* navigation privée / stockage plein : le panier reste en mémoire */
-      }
-      return next;
-    });
+    writeLines(fn(parseStoredCart(readRaw())));
   }, []);
 
   const dismissAdded = useCallback(() => setLastAdded(null), []);
@@ -95,7 +105,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         if (timer.current) clearTimeout(timer.current);
         timer.current = setTimeout(() => setLastAdded(null), 4000);
       },
-      setQuantity: (variantId, quantity) => update((prev) => setLineQuantity(prev, variantId, quantity)),
+      setQuantity: (variantId, quantity) =>
+        update((prev) => setLineQuantity(prev, variantId, quantity)),
       remove: (variantId) => update((prev) => prev.filter((l) => l.variantId !== variantId)),
       replace: (next) => update(() => next),
       clear: () => update(() => []),

@@ -21,7 +21,7 @@ export function ProductCard({
 
   return (
     <Link href={`/produit/${product.slug}`} className="group block" data-testid="product-card">
-      <div className="relative aspect-[4/5] overflow-hidden bg-tile">
+      <div className="bg-tile relative aspect-[4/5] overflow-hidden">
         {first ? (
           <>
             <Image
@@ -29,7 +29,7 @@ export function ProductCard({
               alt={first.alt}
               fill
               sizes={sizes}
-              priority={priority}
+              loading={priority ? "eager" : "lazy"}
               className={`object-cover transition duration-500 ${second ? "group-hover:opacity-0" : "group-hover:scale-[1.03]"}`}
             />
             {second && (
@@ -46,13 +46,15 @@ export function ProductCard({
           <div className="grid h-full place-items-center text-xs text-white/50">Photo à venir</div>
         )}
         {soldOut && (
-          <span className="eyebrow absolute top-3 left-3 bg-ink px-2 py-1 text-[10px]">Épuisé</span>
+          <span className="eyebrow bg-ink absolute top-3 left-3 px-2 py-1 text-[10px]">Épuisé</span>
         )}
       </div>
       <div className="mt-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="truncate text-[13px] font-semibold tracking-wide uppercase">{product.name}</h3>
-          <p className="mt-0.5 text-[13px] text-mute">{formatPrice(product.priceCents)}</p>
+          <h3 className="truncate text-[13px] font-semibold tracking-wide uppercase">
+            {product.name}
+          </h3>
+          <p className="text-mute mt-0.5 text-[13px]">{formatPrice(product.priceCents)}</p>
         </div>
         {product.colors.length > 0 && (
           <ul className="flex shrink-0 gap-1.5 pt-0.5" aria-label="Couleurs disponibles">

@@ -13,7 +13,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { admins, sessions } from "@/db/schema";
-import { hashPassword } from "@/lib/auth";
+import { hashPassword } from "@/lib/password";
 
 async function ask(question: string, hidden = false): Promise<string> {
   let muted = false;

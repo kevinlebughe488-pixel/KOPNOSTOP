@@ -54,7 +54,9 @@ export function buildOrderMessage(
   });
 
   const count = lines.reduce((s, l) => s + l.quantity, 0);
-  out.push(`*Total : ${formatPrice(cartTotalCents(lines))}* (${count} article${count > 1 ? "s" : ""}, hors livraison)`);
+  out.push(
+    `*Total : ${formatPrice(cartTotalCents(lines))}* (${count} article${count > 1 ? "s" : ""}, hors livraison)`,
+  );
 
   const info: [string, string][] = [
     ["Nom", clean(customer.name, 80)],

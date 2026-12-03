@@ -21,12 +21,22 @@
   --animate-fade-up: fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 
   @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
   }
   @keyframes fade-up {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }
 
@@ -84,7 +94,10 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  transition: background-color 200ms, color 200ms, border-color 200ms;
+  transition:
+    background-color 200ms,
+    color 200ms,
+    border-color 200ms;
   &:disabled {
     cursor: not-allowed;
     opacity: 0.4;
@@ -100,10 +113,10 @@
 
 @layer components {
   .btn-primary {
-    @apply btn bg-white text-ink hover:bg-violet;
+    @apply btn text-ink hover:bg-violet bg-white;
   }
   .btn-outline {
-    @apply btn border border-white/40 text-white hover:border-white hover:bg-white hover:text-ink;
+    @apply btn hover:text-ink border border-white/40 text-white hover:border-white hover:bg-white;
   }
 }
 

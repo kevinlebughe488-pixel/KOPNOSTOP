@@ -14,7 +14,8 @@ export class ImageError extends Error {}
  * supprimées, l'image est ramenée à 1600 px de large maximum et convertie en WebP.
  */
 export async function processAndStoreImage(input: Buffer): Promise<string> {
-  if (input.byteLength > MAX_UPLOAD_BYTES) throw new ImageError("Image trop lourde (4 Mo maximum).");
+  if (input.byteLength > MAX_UPLOAD_BYTES)
+    throw new ImageError("Image trop lourde (4 Mo maximum).");
 
   let meta: Metadata;
   try {

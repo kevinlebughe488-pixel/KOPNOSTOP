@@ -27,7 +27,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={archivo.variable}>
+    <html lang="fr" className={archivo.variable} data-scroll-behavior="smooth">
       <body className="min-h-dvh">{children}</body>
     </html>
   );

@@ -10,7 +10,13 @@ import { publicUrl } from "@/lib/storage";
  * (updateTag("catalog") / updateTag("settings")) à chaque modification.
  */
 
-export type CatalogColor = { id: string; name: string; hex: string; slug: string; inStock: boolean };
+export type CatalogColor = {
+  id: string;
+  name: string;
+  hex: string;
+  slug: string;
+  inStock: boolean;
+};
 export type CatalogSize = { id: string; label: string };
 export type CatalogVariant = { id: string; colorId: string; sizeId: string; stock: number };
 export type CatalogImage = { url: string; alt: string; colorId: string | null };
@@ -83,8 +89,10 @@ function toCatalogProduct(row: ProductRow): CatalogProduct {
       alt: i.alt || row.name,
       colorId: i.colorId,
     })),
-    colors: [...colorMap.values()].sort(bySort).map(({ sort: _s, ...c }) => c),
-    sizes: [...sizeMap.values()].sort(bySort).map(({ sort: _s, ...s }) => s),
+    colors: [...colorMap.values()]
+      .sort(bySort)
+      .map(({ id, name, hex, slug, inStock }) => ({ id, name, hex, slug, inStock })),
+    sizes: [...sizeMap.values()].sort(bySort).map(({ id, label }) => ({ id, label })),
     variants: row.variants.map((v) => ({
       id: v.id,
       colorId: v.colorId,
