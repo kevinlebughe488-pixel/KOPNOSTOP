@@ -11,15 +11,22 @@ const schema = z
     STORAGE_DRIVER: z.enum(["local", "supabase"]).default("local"),
     LOCAL_UPLOAD_DIR: z.string().default(".uploads"),
     SUPABASE_URL: z.string().optional().default(""),
-    SUPABASE_SERVICE_ROLE_KEY: z.string().optional().default(""),
+    SUPABASE_SECRET_KEY: z.string().optional().default(""),
     SUPABASE_STORAGE_BUCKET: z.string().default("products"),
     SITE_URL: z.string().default("http://localhost:3000"),
   })
   .superRefine((v, ctx) => {
-    if (v.STORAGE_DRIVER === "supabase" && (!v.SUPABASE_URL || !v.SUPABASE_SERVICE_ROLE_KEY)) {
+    // Sur Vercel, le disque du serveur n'est pas persistant : les photos doivent aller sur Supabase.
+    if (process.env.VERCEL === "1" && v.STORAGE_DRIVER === "local") {
       ctx.addIssue({
         code: "custom",
-        message: "STORAGE_DRIVER=supabase exige SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY",
+        message: "Sur Vercel, STORAGE_DRIVER doit valoir « supabase » (disque non persistant).",
+      });
+    }
+    if (v.STORAGE_DRIVER === "supabase" && (!v.SUPABASE_URL || !v.SUPABASE_SECRET_KEY)) {
+      ctx.addIssue({
+        code: "custom",
+        message: "STORAGE_DRIVER=supabase exige SUPABASE_URL et SUPABASE_SECRET_KEY",
       });
     }
   });

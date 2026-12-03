@@ -145,7 +145,16 @@ test("aucun secret serveur dans le code envoyé au navigateur", () => {
     const js = readFileSync(f, "utf8");
     expect(js, f).not.toContain(E2E_ENV.DATABASE_URL);
     expect(js, f).not.toContain(dbPassword);
-    expect(js, f).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
+    expect(js, f).not.toContain("SUPABASE_SECRET_KEY");
     expect(js, f).not.toContain("password_hash");
   }
+});
+
+test("RLS activé sur toutes les tables (API publique Supabase bloquée)", async () => {
+  const rows = await sql<{ relname: string; relrowsecurity: boolean }[]>`
+    select c.relname, c.relrowsecurity from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind = 'r'`;
+  expect(rows.length).toBe(8);
+  for (const r of rows) expect(r.relrowsecurity, r.relname).toBe(true);
 });

@@ -23,10 +23,15 @@ const localRoot = () => path.resolve(/*turbopackIgnore: true*/ process.cwd(), en
 const supabaseObjectUrl = (key: string) =>
   `${env.SUPABASE_URL}/storage/v1/object/${env.SUPABASE_STORAGE_BUCKET}/${key}`;
 
-const supabaseHeaders = () => ({
-  Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-  apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-});
+/**
+ * Nouvelles clés secrètes Supabase (« sb_secret_… ») : uniquement dans l'en-tête `apikey`
+ * (ce ne sont pas des JWT). Anciennes clés « service_role » (JWT, retirées début 2027) :
+ * `apikey` + `Authorization: Bearer`.
+ */
+const supabaseHeaders = (): Record<string, string> => {
+  const key = env.SUPABASE_SECRET_KEY;
+  return key.startsWith("sb_") ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` };
+};
 
 export async function putObject(key: string, data: Buffer, contentType = "image/webp") {
   assertKey(key);

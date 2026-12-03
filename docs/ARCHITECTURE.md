@@ -191,7 +191,9 @@ Les mutations passent par des **Server Actions** ; chacune appelle `requireAdmin
 5. Déconnexion : suppression de la session en base + du cookie.
 6. Le premier compte admin est créé par une commande (`npm run admin:create`) — aucun mot de passe par défaut dans le code.
 
-Secrets (URL de base, clé de service Supabase) : variables d'environnement serveur uniquement, jamais préfixées `NEXT_PUBLIC_`.
+Secrets (URL de base, clé secrète Supabase `SUPABASE_SECRET_KEY`) : variables d'environnement serveur uniquement, jamais préfixées `NEXT_PUBLIC_` (un test e2e vérifie qu'aucun n'apparaît dans le JavaScript envoyé au navigateur).
+
+**RLS** : la migration `0001_rls.sql` active la Row Level Security sur les 8 tables, sans aucune politique. Le site, propriétaire des tables, n'est pas concerné ; l'API REST automatique de Supabase (clés publiques) ne peut ni lire ni écrire les données.
 
 ## 6. Parcours utilisateurs
 
@@ -228,4 +230,4 @@ Parcours admin : connexion → tableau de bord (ruptures visibles) → produit �
 
 ## 8. Limite connue pour le déploiement
 
-L'organisation Supabase connectée a déjà **2 projets actifs**, le maximum de l'offre gratuite. Un projet KOPNOSTOP nécessitera de mettre en pause un projet existant, de passer à une offre payante, ou d'utiliser un autre Postgres (Neon via Vercel, par exemple). La simulation tourne en local en attendant ; le code ne dépend que d'une `DATABASE_URL` Postgres standard.
+L'organisation Supabase connectée a déjà **2 projets actifs**, le maximum de l'offre gratuite. Un projet KOPNOSTOP nécessitera de mettre en pause un projet existant, de passer à une offre payante, ou d'utiliser un autre Postgres (Neon via Vercel, par exemple). La simulation tourne en local en attendant ; le code ne dépend que d'une `DATABASE_URL` Postgres standard. Procédure complète : [DEPLOIEMENT.md](DEPLOIEMENT.md).
