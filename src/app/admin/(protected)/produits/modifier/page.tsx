@@ -16,23 +16,24 @@ export const instant = false;
 export const metadata: Metadata = { title: "Modifier le produit" };
 
 /**
- * `params` est lu dans un <Suspense> propre à la page, pas en tête du composant :
- * la route n'a pas de generateStaticParams, son squelette statique est construit sans
- * connaître l'identifiant. Lire `params` hors Suspense bloquait l'affichage sur Vercel.
+ * L'identifiant est passé dans l'adresse (`?id=…`) et non dans un segment dynamique
+ * (`/admin/produits/[id]`) : sur Vercel, une fois le squelette statique de la route
+ * dynamique en cache, le contenu de la fiche ne s'affichait plus (flux resté ouvert),
+ * alors que les pages à adresse fixe comme celle-ci fonctionnent normalement.
  */
-export default function EditProductPage({
-  params,
-  searchParams,
-}: PageProps<"/admin/produits/[id]">) {
+export default function EditProductPage({ searchParams }: PageProps<"/admin/produits/modifier">) {
   return (
     <Suspense fallback={<p className="text-sm text-zinc-500">Chargement du produit…</p>}>
-      <EditProduct params={params} searchParams={searchParams} />
+      <EditProduct searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function EditProduct({ params, searchParams }: PageProps<"/admin/produits/[id]">) {
-  const [{ id }, query] = await Promise.all([params, searchParams]);
+async function EditProduct({
+  searchParams,
+}: Pick<PageProps<"/admin/produits/modifier">, "searchParams">) {
+  const query = await searchParams;
+  const id = typeof query.id === "string" ? query.id : "";
   const [product, attributes] = await Promise.all([getAdminProduct(id), listAttributes()]);
   if (!product) notFound();
 

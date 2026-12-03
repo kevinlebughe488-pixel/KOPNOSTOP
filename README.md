@@ -4,7 +4,7 @@ Boutique en ligne de la marque de streetwear KOPNOSTOP. Le client choisit ses T-
 
 Un back-office protégé (`/admin`) permet au gérant de gérer les produits, les photos, le stock par couleur × taille et le numéro WhatsApp qui reçoit les commandes.
 
-> **Statut : version de simulation.** Les deux produits de démonstration et leurs photos sont des maquettes. Le site n'est pas encore déployé (voir [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md)).
+> **Statut : version de simulation, en ligne sur https://kopnostop.vercel.app.** Les deux produits de démonstration et leurs photos sont des maquettes. Installation et accès : [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md).
 
 ## Documentation
 
@@ -55,7 +55,7 @@ Les photos envoyées en local sont stockées dans `.uploads/` (ignoré par Git).
 
 ## Tests
 
-- **Unitaires** (`tests/unit`, 72 tests) : prix, message et lien WhatsApp (accents, `&`, `#`, `+`, emojis, retours à la ligne), panier, filtres, slugs, forme des requêtes vers Supabase Storage (simulées).
+- **Unitaires** (`tests/unit`, 79 tests) : prix, message et lien WhatsApp (accents, `&`, `#`, `+`, emojis, retours à la ligne), panier, filtres, slugs, forme des requêtes vers Supabase Storage et vers la fonction `photos` (simulées).
 - **Bout en bout** (`e2e`, 30 tests) : parcours client complet, back-office, sécurité (accès sans session, cookie falsifié, action serveur rejouée, verrouillage, RLS, absence de secrets côté navigateur) et affichage mobile / tablette / ordinateur.
 
 Les tests e2e utilisent une base **séparée** dont le nom doit contenir « test » (par défaut `postgres://kopnostop:kopnostop_dev@localhost:5432/kopnostop_test`, modifiable via `E2E_DATABASE_URL`). Ils la migrent, la remplissent, construisent le site en mode production puis le lancent sur le port 3100. Créez la base une fois : `createdb kopnostop_test`. Les captures d'écran sont enregistrées dans `test-results/captures/`.
@@ -73,6 +73,7 @@ src/
   lib/server/        lectures en base (catalogue mis en cache, back-office)
   proxy.ts           premier filtre /admin (la vraie vérification est côté serveur)
 drizzle/             migrations SQL
+supabase/functions/  fonction Supabase « photos » (envoi et suppression des photos)
 scripts/             création du compte administrateur
 e2e/, tests/         tests de bout en bout et unitaires
 ```
@@ -84,3 +85,4 @@ e2e/, tests/         tests de bout en bout et unitaires
 - Le panier du navigateur ne contient que des identifiants et des quantités : prix et stock sont toujours recalculés par le serveur.
 - Aucune variable `NEXT_PUBLIC_` : aucun secret n'est envoyé au navigateur (vérifié par un test).
 - RLS activé sur toutes les tables : l'API publique automatique de Supabase ne peut ni lire ni écrire les données.
+- En production, le site n'a ni le mot de passe principal de la base ni la clé secrète Supabase : un rôle Postgres limité aux tables de la boutique, et une fonction Supabase (`supabase/functions/photos`) pour les photos.

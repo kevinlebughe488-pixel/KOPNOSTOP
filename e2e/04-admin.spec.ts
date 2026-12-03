@@ -11,7 +11,7 @@ async function expectNotInShop(page: Page, productId: string) {
   await expect(page.getByRole("heading", { name: "Page introuvable" })).toBeVisible();
   await open(page, "/boutique");
   await expect(page.getByTestId("product-card")).toHaveCount(2);
-  await open(page, `/admin/produits/${productId}`);
+  await open(page, `/admin/produits/modifier?id=${productId}`);
 }
 
 test("mauvais mot de passe : message générique, aucun accès", async ({ page }) => {
@@ -65,7 +65,7 @@ test("paramètres : le numéro WhatsApp est normalisé et enregistré", async ({
 test("stock : une modification est visible immédiatement dans la boutique", async ({ page }) => {
   await login(page);
   const [p] = await sql<{ id: string }[]>`select id from products where slug = 'time-is-money'`;
-  await open(page, `/admin/produits/${p.id}`);
+  await open(page, `/admin/produits/modifier?id=${p.id}`);
   await page.getByLabel("Stock Blanc L").fill("4");
   await page.getByRole("button", { name: "Enregistrer le stock" }).click();
   await expect(page.getByText(/^Stock enregistré/)).toBeVisible();
@@ -91,9 +91,9 @@ test("cycle de vie d'un produit : brouillon → photo + stock → en ligne → a
   await page.getByLabel("Prix (USD)").fill("19,99");
   await page.getByLabel("Description").fill("Produit créé par les tests automatiques.");
   await page.getByRole("button", { name: "Créer le produit" }).click();
-  await expect(page).toHaveURL(/\/admin\/produits\/[0-9a-f-]{36}\?cree=1$/);
+  await expect(page).toHaveURL(/\/admin\/produits\/modifier\?id=[0-9a-f-]{36}&cree=1$/);
   await expect(page.getByText("Produit créé en brouillon.")).toBeVisible();
-  const productId = page.url().match(/produits\/([0-9a-f-]{36})/)![1];
+  const productId = page.url().match(/id=([0-9a-f-]{36})/)![1];
 
   // Un brouillon n'est pas visible en boutique
   await expectNotInShop(page, productId);
@@ -128,7 +128,7 @@ test("cycle de vie d'un produit : brouillon → photo + stock → en ligne → a
   await expect(page.getByTestId("price")).toHaveText(usd("19,99"));
 
   // Archivage → retiré de la boutique
-  await open(page, `/admin/produits/${productId}`);
+  await open(page, `/admin/produits/modifier?id=${productId}`);
   await page.getByRole("button", { name: "Archiver (retirer de la boutique)" }).click();
   await expect(page.getByText("Produit archivé.")).toBeVisible();
   await expectNotInShop(page, productId);

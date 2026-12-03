@@ -7,15 +7,32 @@ Ce guide met la boutique en ligne avec :
 
 Durée estimée : 30 à 45 minutes la première fois.
 
-> ⚠️ **Blocage actuel (décembre 2026).** L'organisation Supabase connectée compte déjà **2 projets actifs**, le maximum de l'offre gratuite. Pour créer le projet KOPNOSTOP, il faut choisir une option :
->
-> 1. mettre en pause un des deux projets existants (Supabase : _Project settings → General → Pause project_) ;
-> 2. passer l'organisation à une offre payante ;
-> 3. ou utiliser une autre base PostgreSQL, par exemple **Neon** depuis la place de marché Vercel. Le code n'utilise qu'une `DATABASE_URL` PostgreSQL standard. Il faudra alors un autre stockage pour les photos : seul Supabase Storage est prévu aujourd'hui, un autre fournisseur demanderait un petit développement.
->
-> Rien n'a été mis en pause ni créé sans votre accord.
+## Installation actuelle (3 décembre 2026)
 
-> ℹ️ **À vérifier au premier déploiement.** Le stockage des photos sur Supabase est écrit et testé avec des requêtes simulées, mais il n'a **pas encore été essayé sur un vrai projet Supabase**. L'étape 6 sert à le valider.
+Le site est déjà installé. Les étapes 1 à 4 ci-dessous décrivent comment cela a été fait, pour pouvoir le refaire.
+
+| Élément           | Valeur                                                                                         |
+| ----------------- | ---------------------------------------------------------------------------------------------- |
+| Projet Supabase   | `kopnostop` (réf. `hlocmeltjvbepadmveey`), région Paris (`eu-west-3`), offre gratuite          |
+| Projet Vercel     | `kopnostop`, fonctions serveur à Paris (`cdg1`), Node 24                                       |
+| Adresse publique  | https://kopnostop.vercel.app                                                                   |
+| Branche déployée  | `claude/loving-cerf-v5ai16` (tant qu'elle n'est pas fusionnée dans `main`)                     |
+| Accès à la base   | rôle dédié `kopnostop_app` (voir « Accès utilisés par le site »)                               |
+| Envoi des photos  | fonction Supabase `photos` (voir « Accès utilisés par le site »)                               |
+| Protection Vercel | les adresses de prévisualisation demandent une connexion Vercel ; l'adresse publique est libre |
+
+### Accès utilisés par le site
+
+Le site n'a ni le mot de passe principal de la base, ni la clé secrète Supabase. Il utilise deux accès créés pour lui :
+
+- **`DATABASE_URL`** : rôle Postgres `kopnostop_app`, qui peut seulement lire et écrire les tables de la boutique (pas de création de table, pas d'accès aux autres schémas). Il passe outre le RLS, comme le propriétaire des tables. Les tables créées plus tard par les migrations lui sont accordées automatiquement. Supabase ne stocke que l'empreinte SCRAM de son mot de passe.
+- **`SUPABASE_PHOTO_FUNCTION_SECRET`** : secret partagé avec la fonction Supabase `photos` ([supabase/functions/photos](../supabase/functions/photos/index.ts)). Le site lui envoie les photos ; la fonction les range dans le bucket avec la clé secrète Supabase, qui ne quitte jamais Supabase. La fonction ne contient que l'empreinte SHA-256 du secret. Elle refuse tout appel sans ce secret, toute clé de fichier suspecte, tout autre format que WebP et tout fichier de plus de 5 Mo.
+
+La méthode classique reste possible : renseigner `SUPABASE_SECRET_KEY` (clé `sb_secret_…`) sur Vercel. Si elle est présente, le site l'utilise directement et n'appelle plus la fonction.
+
+**Changer le mot de passe du rôle `kopnostop_app`** (par exemple en cas de fuite) : dans Supabase, _SQL Editor_, lancez `ALTER ROLE kopnostop_app PASSWORD '<nouveau mot de passe long>';`, puis remplacez le mot de passe dans `DATABASE_URL` sur Vercel et redéployez.
+
+**Changer le secret de la fonction `photos`** : générez un nouveau secret d'au moins 32 caractères (`openssl rand -hex 32`), mettez son empreinte SHA-256 dans `supabase/functions/photos/index.ts`, redéployez la fonction (`supabase functions deploy photos --no-verify-jwt`), puis mettez à jour `SUPABASE_PHOTO_FUNCTION_SECRET` sur Vercel et redéployez le site.
 
 ---
 
@@ -78,14 +95,14 @@ Le script demande l'e-mail et le mot de passe (12 caractères minimum, saisie ma
 2. Framework : **Next.js** (détecté automatiquement). Commandes de build : laisser par défaut.
 3. Avant de déployer, ajoutez les **variables d'environnement** (Production, et Preview si vous voulez des aperçus) :
 
-| Variable                  | Valeur                                                                          |
-| ------------------------- | ------------------------------------------------------------------------------- |
-| `DATABASE_URL`            | chaîne **Transaction pooler** (port 6543)                                       |
-| `STORAGE_DRIVER`          | `supabase`                                                                      |
-| `SUPABASE_URL`            | `https://xxxx.supabase.co`                                                      |
-| `SUPABASE_SECRET_KEY`     | clé `sb_secret_…`                                                               |
-| `SUPABASE_STORAGE_BUCKET` | `products`                                                                      |
-| `SITE_URL`                | l'adresse publique, par ex. `https://kopnostop.vercel.app` (puis votre domaine) |
+| Variable                  | Valeur                                                                                                     |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`            | chaîne **Transaction pooler** (port 6543)                                                                  |
+| `STORAGE_DRIVER`          | `supabase`                                                                                                 |
+| `SUPABASE_URL`            | `https://xxxx.supabase.co`                                                                                 |
+| `SUPABASE_SECRET_KEY`     | clé `sb_secret_…` (ou, à la place, `SUPABASE_PHOTO_FUNCTION_SECRET` : voir « Accès utilisés par le site ») |
+| `SUPABASE_STORAGE_BUCKET` | `products`                                                                                                 |
+| `SITE_URL`                | l'adresse publique, par ex. `https://kopnostop.vercel.app` (puis votre domaine)                            |
 
 4. **Deploy**.
 
@@ -115,6 +132,8 @@ Chaque `git push` sur la branche de production redéploie automatiquement. Si un
 ```bash
 DATABASE_URL="<chaîne Session pooler>" npm run db:migrate
 ```
+
+Les migrations se lancent avec l'utilisateur principal `postgres` (chaîne _Session pooler_ du bouton **Connect**), pas avec le rôle `kopnostop_app` du site, qui ne peut pas créer de tables. Le mot de passe de `postgres` a été généré automatiquement à la création du projet et personne ne le connaît : réinitialisez-le d'abord dans _Project Settings → Database_. Le site n'en dépend pas, ce changement ne le coupe pas.
 
 ## Sauvegardes et limites de l'offre gratuite
 

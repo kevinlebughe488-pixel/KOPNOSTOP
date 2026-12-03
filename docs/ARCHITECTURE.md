@@ -167,15 +167,15 @@ Points clés :
 
 ### Administration (toutes protégées côté serveur)
 
-| Route                     | Contenu                                                                       |
-| ------------------------- | ----------------------------------------------------------------------------- |
-| `/admin/login`            | Connexion (seule page admin publique)                                         |
-| `/admin`                  | Tableau de bord : produits actifs, ruptures, stocks faibles                   |
-| `/admin/produits`         | Liste, filtres par statut                                                     |
-| `/admin/produits/nouveau` | Création                                                                      |
-| `/admin/produits/[id]`    | Modification : infos, prix, statut, photos, matrice couleur × taille du stock |
-| `/admin/attributs`        | Couleurs (nom + pastille) et tailles (ordre)                                  |
-| `/admin/parametres`       | Nom de la boutique, numéro WhatsApp, Instagram, accroche                      |
+| Route                           | Contenu                                                                       |
+| ------------------------------- | ----------------------------------------------------------------------------- |
+| `/admin/login`                  | Connexion (seule page admin publique)                                         |
+| `/admin`                        | Tableau de bord : produits actifs, ruptures, stocks faibles                   |
+| `/admin/produits`               | Liste, filtres par statut                                                     |
+| `/admin/produits/nouveau`       | Création                                                                      |
+| `/admin/produits/modifier?id=…` | Modification : infos, prix, statut, photos, matrice couleur × taille du stock |
+| `/admin/attributs`              | Couleurs (nom + pastille) et tailles (ordre)                                  |
+| `/admin/parametres`             | Nom de la boutique, numéro WhatsApp, Instagram, accroche                      |
 
 Les mutations passent par des **Server Actions** ; chacune appelle `requireAdmin()` avant toute lecture ou écriture.
 
@@ -192,6 +192,8 @@ Les mutations passent par des **Server Actions** ; chacune appelle `requireAdmin
 6. Le premier compte admin est créé par une commande (`npm run admin:create`) — aucun mot de passe par défaut dans le code.
 
 Secrets (URL de base, clé secrète Supabase `SUPABASE_SECRET_KEY`) : variables d'environnement serveur uniquement, jamais préfixées `NEXT_PUBLIC_` (un test e2e vérifie qu'aucun n'apparaît dans le JavaScript envoyé au navigateur).
+
+En production, le site utilise un rôle Postgres dédié (`kopnostop_app`, lecture/écriture des tables de la boutique uniquement) et envoie les photos via la fonction Supabase `photos` (`supabase/functions/photos`), authentifiée par un secret partagé (`SUPABASE_PHOTO_FUNCTION_SECRET`) : ni le mot de passe principal de la base ni la clé secrète Supabase ne sont sur Vercel. `lib/storage` utilise directement `SUPABASE_SECRET_KEY` si elle est fournie. Détails : [DEPLOIEMENT.md](DEPLOIEMENT.md#accès-utilisés-par-le-site).
 
 **RLS** : la migration `0001_rls.sql` active la Row Level Security sur les 8 tables, sans aucune politique. Le site, propriétaire des tables, n'est pas concerné ; l'API REST automatique de Supabase (clés publiques) ne peut ni lire ni écrire les données.
 

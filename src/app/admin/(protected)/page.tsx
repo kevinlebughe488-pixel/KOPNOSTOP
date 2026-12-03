@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { buttonClass, Card } from "@/components/admin/ui";
 import { getDashboardData, LOW_STOCK_THRESHOLD } from "@/lib/server/admin";
+import { editProductHref } from "@/lib/admin-urls";
 
 /** Back-office : pages rendues à la demande, la navigation peut attendre les données. */
 export const instant = false;
@@ -75,7 +76,7 @@ export default async function DashboardPage() {
                     <tr key={i}>
                       <td className="px-5 py-2.5">
                         <Link
-                          href={`/admin/produits/${v.productId}#stock`}
+                          href={`${editProductHref(v.productId)}#stock`}
                           className="font-medium hover:underline"
                         >
                           {v.productName}

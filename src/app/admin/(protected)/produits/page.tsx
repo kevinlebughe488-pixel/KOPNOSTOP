@@ -5,6 +5,7 @@ import { buttonClass, StatusBadge } from "@/components/admin/ui";
 import type { ProductStatus } from "@/db/schema";
 import { formatPrice } from "@/lib/money";
 import { listAdminProducts } from "@/lib/server/admin";
+import { editProductHref } from "@/lib/admin-urls";
 
 /** Back-office : pages rendues à la demande, la navigation peut attendre les données. */
 export const instant = false;
@@ -64,7 +65,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
           {rows.map((p) => (
             <li key={p.id}>
               <Link
-                href={`/admin/produits/${p.id}`}
+                href={editProductHref(p.id)}
                 className="flex items-center gap-4 px-4 py-3 hover:bg-zinc-50"
               >
                 <div className="relative h-16 w-13 shrink-0 overflow-hidden rounded-md bg-zinc-200">

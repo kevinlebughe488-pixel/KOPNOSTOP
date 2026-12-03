@@ -12,6 +12,7 @@ import { parsePriceToCents } from "@/lib/money";
 import { slugify } from "@/lib/slug";
 import { deleteObject } from "@/lib/storage";
 import { pgErrorCode, UUID, type FormState } from "./shared";
+import { editProductHref } from "@/lib/admin-urls";
 
 /**
  * Toutes ces actions commencent par requireAdmin() : une action serveur est un point d'entrée
@@ -96,7 +97,7 @@ export async function saveProductAction(_prev: FormState, formData: FormData): P
   }
 
   updateTag("catalog");
-  if (!id) redirect(`/admin/produits/${productId}?cree=1`);
+  if (!id && productId) redirect(editProductHref(productId, "cree=1"));
   return { ok: true, message: "Produit enregistré." };
 }
 
