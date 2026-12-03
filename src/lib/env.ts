@@ -12,6 +12,8 @@ const schema = z
     LOCAL_UPLOAD_DIR: z.string().default(".uploads"),
     SUPABASE_URL: z.string().optional().default(""),
     SUPABASE_SECRET_KEY: z.string().optional().default(""),
+    /** Alternative à la clé secrète : secret partagé avec la fonction Supabase « photos ». */
+    SUPABASE_PHOTO_FUNCTION_SECRET: z.string().optional().default(""),
     SUPABASE_STORAGE_BUCKET: z.string().default("products"),
     SITE_URL: z.string().default("http://localhost:3000"),
   })
@@ -23,10 +25,20 @@ const schema = z
         message: "Sur Vercel, STORAGE_DRIVER doit valoir « supabase » (disque non persistant).",
       });
     }
-    if (v.STORAGE_DRIVER === "supabase" && (!v.SUPABASE_URL || !v.SUPABASE_SECRET_KEY)) {
+    if (
+      v.STORAGE_DRIVER === "supabase" &&
+      (!v.SUPABASE_URL || (!v.SUPABASE_SECRET_KEY && !v.SUPABASE_PHOTO_FUNCTION_SECRET))
+    ) {
       ctx.addIssue({
         code: "custom",
-        message: "STORAGE_DRIVER=supabase exige SUPABASE_URL et SUPABASE_SECRET_KEY",
+        message:
+          "STORAGE_DRIVER=supabase exige SUPABASE_URL et SUPABASE_SECRET_KEY (ou SUPABASE_PHOTO_FUNCTION_SECRET)",
+      });
+    }
+    if (v.SUPABASE_PHOTO_FUNCTION_SECRET && v.SUPABASE_PHOTO_FUNCTION_SECRET.length < 32) {
+      ctx.addIssue({
+        code: "custom",
+        message: "SUPABASE_PHOTO_FUNCTION_SECRET doit faire au moins 32 caractères",
       });
     }
   });

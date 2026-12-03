@@ -33,12 +33,33 @@ const supabaseHeaders = (): Record<string, string> => {
   return key.startsWith("sb_") ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` };
 };
 
+/**
+ * Sans clé secrète sur le site, l'envoi et la suppression passent par la fonction
+ * Supabase « photos » (supabase/functions/photos), authentifiée par un secret partagé.
+ * La clé secrète Supabase reste alors côté Supabase. La lecture est inchangée (bucket public).
+ */
+const viaPhotoFunction = () => !env.SUPABASE_SECRET_KEY && !!env.SUPABASE_PHOTO_FUNCTION_SECRET;
+
+const photoFunctionUrl = (key: string) =>
+  `${env.SUPABASE_URL}/functions/v1/photos?key=${encodeURIComponent(key)}`;
+
+const photoFunctionHeaders = () => ({ "x-kopnostop-secret": env.SUPABASE_PHOTO_FUNCTION_SECRET });
+
 export async function putObject(key: string, data: Buffer, contentType = "image/webp") {
   assertKey(key);
   if (env.STORAGE_DRIVER === "local") {
     const file = path.join(localRoot(), key);
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, data);
+    return;
+  }
+  if (viaPhotoFunction()) {
+    const res = await fetch(photoFunctionUrl(key), {
+      method: "PUT",
+      headers: { ...photoFunctionHeaders(), "Content-Type": contentType },
+      body: new Uint8Array(data),
+    });
+    if (!res.ok) throw new Error(`Échec de l'envoi vers Supabase Storage (${res.status})`);
     return;
   }
   const res = await fetch(supabaseObjectUrl(key), {
@@ -53,6 +74,10 @@ export async function deleteObject(key: string) {
   assertKey(key);
   if (env.STORAGE_DRIVER === "local") {
     await unlink(path.join(localRoot(), key)).catch(() => undefined);
+    return;
+  }
+  if (viaPhotoFunction()) {
+    await fetch(photoFunctionUrl(key), { method: "DELETE", headers: photoFunctionHeaders() });
     return;
   }
   await fetch(`${env.SUPABASE_URL}/storage/v1/object/${env.SUPABASE_STORAGE_BUCKET}`, {
