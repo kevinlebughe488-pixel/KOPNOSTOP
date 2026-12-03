@@ -62,7 +62,7 @@ export function ProductCard({
               <li
                 key={c.id}
                 title={c.name}
-                className={`h-3.5 w-3.5 border border-white/40 ${c.inStock ? "" : "opacity-30"}`}
+                className={`relative h-3.5 w-3.5 border border-white/40 ${c.inStock ? "" : "opacity-30"}`}
                 style={{ backgroundColor: c.hex }}
               >
                 <span className="sr-only">{c.name}</span>

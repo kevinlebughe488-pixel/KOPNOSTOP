@@ -62,7 +62,7 @@ export function CatalogFiltersForm({
 
   const hasFilters = Boolean(filters.q || filters.couleur || filters.taille || filters.dispo);
   const chip =
-    "flex h-9 shrink-0 cursor-pointer items-center gap-2 border px-3 text-xs font-medium uppercase tracking-wider whitespace-nowrap transition-colors";
+    "relative flex h-9 shrink-0 cursor-pointer items-center gap-2 border px-3 text-xs font-medium uppercase tracking-wider whitespace-nowrap transition-colors";
 
   return (
     <form
@@ -95,7 +95,7 @@ export function CatalogFiltersForm({
 
       <div className="space-y-2">
         {options.colors.length > 0 && (
-          <fieldset className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+          <fieldset className="no-scrollbar -mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
             <legend className="sr-only">Couleur</legend>
             <label
               className={`${chip} has-checked:text-ink border-line has-checked:border-white has-checked:bg-white`}
@@ -131,7 +131,7 @@ export function CatalogFiltersForm({
           </fieldset>
         )}
         {options.sizes.length > 0 && (
-          <fieldset className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+          <fieldset className="no-scrollbar -mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
             <legend className="sr-only">Taille</legend>
             <label
               className={`${chip} has-checked:text-ink border-line has-checked:border-white has-checked:bg-white`}

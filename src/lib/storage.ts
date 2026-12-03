@@ -16,7 +16,9 @@ function assertKey(key: string) {
   if (!KEY_PATTERN.test(key) || key.includes("..")) throw new Error("Clé de stockage invalide");
 }
 
-const localRoot = () => path.resolve(process.cwd(), env.LOCAL_UPLOAD_DIR);
+// Pilote local réservé au développement : exclu du traçage des fichiers du build,
+// sinon tout le projet serait embarqué dans le code serveur déployé.
+const localRoot = () => path.resolve(/*turbopackIgnore: true*/ process.cwd(), env.LOCAL_UPLOAD_DIR);
 
 const supabaseObjectUrl = (key: string) =>
   `${env.SUPABASE_URL}/storage/v1/object/${env.SUPABASE_STORAGE_BUCKET}/${key}`;

@@ -7,10 +7,10 @@ import type { ReactNode } from "react";
 import { logoutAction } from "@/app/admin/_actions/auth";
 
 const NAV = [
-  { href: "/admin", label: "Tableau de bord", exact: true },
+  { href: "/admin", label: "Tableau de bord", short: "Accueil", exact: true },
   { href: "/admin/produits", label: "Produits" },
-  { href: "/admin/attributs", label: "Couleurs & tailles" },
-  { href: "/admin/parametres", label: "Paramètres" },
+  { href: "/admin/attributs", label: "Couleurs & tailles", short: "Couleurs/tailles" },
+  { href: "/admin/parametres", label: "Paramètres", short: "Réglages" },
 ];
 
 export function AdminShell({ email, children }: { email: string; children: ReactNode }) {
@@ -64,13 +64,20 @@ export function AdminShell({ email, children }: { email: string; children: React
             <Link
               key={item.href}
               href={item.href}
-              className={`shrink-0 border-b-2 px-3 py-3 text-sm font-medium whitespace-nowrap transition-colors ${
+              className={`shrink-0 border-b-2 px-2.5 py-3 text-sm font-medium whitespace-nowrap transition-colors sm:px-3 ${
                 active(item.href, item.exact)
                   ? "border-zinc-900 text-zinc-900"
                   : "border-transparent text-zinc-500 hover:text-zinc-900"
               }`}
             >
-              {item.label}
+              {item.short ? (
+                <>
+                  <span className="sm:hidden">{item.short}</span>
+                  <span className="hidden sm:inline">{item.label}</span>
+                </>
+              ) : (
+                item.label
+              )}
             </Link>
           ))}
         </div>

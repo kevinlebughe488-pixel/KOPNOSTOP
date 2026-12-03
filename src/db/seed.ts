@@ -62,7 +62,7 @@ async function main() {
       slug: "classic-chrome",
       priceCents: 2500,
       description:
-        "Le T-shirt signature. Coupe oversize, épaules tombantes, logo KOPNOSTOP chromé sur la poitrine.\n\nCoton épais, col côtelé. Taille large : prenez votre taille habituelle pour un tombé oversize.",
+        "Le T-shirt signature. Coupe oversize, épaules tombantes, logo KOPNOSTOP chromé sur la poitrine.\n\nCoton épais, col côtelé. Taille large : prends ta taille habituelle pour un tombé oversize.",
       // Exemple du cahier des charges : Noir S5 M8 L4, Blanc M6 L3
       stock: { Noir: { S: 5, M: 8, L: 4, XL: 2, XXL: 0 }, Blanc: { M: 6, L: 3 } },
       images: [

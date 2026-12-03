@@ -51,7 +51,7 @@ export function VariantMatrix({
   const activeColors = colors.filter((c) => selColors.has(c.id));
   const activeSizes = sizes.filter((s) => selSizes.has(s.id));
   const chip =
-    "inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm select-none";
+    "relative inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm select-none";
 
   return (
     <form action={action} className="space-y-5">
