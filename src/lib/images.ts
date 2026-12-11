@@ -11,7 +11,9 @@ export class ImageError extends Error {}
 /**
  * Valide et normalise une photo : le format est vérifié sur le contenu réel du fichier
  * (pas sur son extension), l'orientation EXIF est appliquée, les métadonnées (GPS…) sont
- * supprimées, l'image est ramenée à 1600 px de large maximum et convertie en WebP.
+ * supprimées, l'image est ramenée à 2000 × 2500 px maximum et convertie en WebP.
+ * 2000 px : assez pour un affichage net sur écran Retina et pour la loupe de la fiche produit ;
+ * le site sert ensuite automatiquement des versions plus légères selon l'écran.
  */
 export async function processAndStoreImage(input: Buffer): Promise<string> {
   if (input.byteLength > MAX_UPLOAD_BYTES)
@@ -29,8 +31,9 @@ export async function processAndStoreImage(input: Buffer): Promise<string> {
 
   const output = await sharp(input)
     .rotate()
-    .resize({ width: 1600, height: 2000, fit: "inside", withoutEnlargement: true })
-    .webp({ quality: 82 })
+    .resize({ width: 2000, height: 2500, fit: "inside", withoutEnlargement: true })
+    // smartSubsample : couleurs plus nettes sur les visuels imprimés (rouge sur noir…)
+    .webp({ quality: 82, smartSubsample: true })
     .toBuffer();
 
   const key = `products/${randomUUID()}.webp`;

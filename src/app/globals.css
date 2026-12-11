@@ -1,41 +1,108 @@
 @import "tailwindcss";
 
 /*
- * Direction artistique provisoire KOPNOSTOP
- * Base monochrome, un seul accent : le violet du halo du logo.
+ * Direction artistique KOPNOSTOP — « Noir, crème & or »
+ * Deux fonds qui alternent (noir profond / crème chaude) et un seul accent : l'or,
+ * réservé aux mots qui comptent. Typographies : Geist (texte et titres) et
+ * Instrument Serif italique (mots en or).
  */
 @theme {
-  --color-ink: #0a0a0a;
-  --color-ink-2: #141414;
-  --color-ink-3: #1e1e1e;
-  --color-line: #2a2a2a;
-  --color-mute: #8c8c8c;
-  --color-paper: #f4f3f0;
-  --color-tile: #464646;
-  --color-violet: #a18cf0;
-  --color-violet-deep: #6f5bc4;
+  --color-ink: #0b0b0b;
+  --color-ink-2: #121212;
+  --color-ink-3: #1b1b1b;
+  --color-line: #262626;
+  --color-mute: #8f8a80;
 
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --color-paper: #f3efe6;
+  --color-paper-2: #e9e3d6;
+  --color-paper-3: #dcd4c3;
+  --color-line-paper: #d6cebd;
+  --color-stone: #625d53;
 
-  --animate-marquee: marquee 45s linear infinite;
-  --animate-fade-up: fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --color-gold-100: #f8efd6;
+  --color-gold-200: #eedcab;
+  --color-gold-300: #e2c27c;
+  --color-gold-400: #d0a751;
+  --color-gold-500: #b88c3a;
+  --color-gold-600: #7f5f22;
+  --color-gold-700: #644a1a;
 
-  @keyframes marquee {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --animate-fade-up: fade-up 0.6s var(--ease-out-expo) both;
+  --animate-shimmer: shimmer 6s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-rise-in: rise-in 1.3s var(--ease-out-expo) backwards;
+  --animate-tee-in: tee-in 1.6s var(--ease-out-expo) backwards;
+  --animate-scroll-cue: scroll-cue 2.2s var(--ease-in-out-quart) infinite;
+  --animate-settle: settle 1.8s var(--ease-out-expo) both;
+
+  @keyframes settle {
     from {
-      transform: translateX(0);
+      transform: scale(1.08);
     }
     to {
-      transform: translateX(-50%);
+      transform: none;
     }
   }
   @keyframes fade-up {
     from {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(12px);
     }
     to {
       opacity: 1;
       transform: translateY(0);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 0% 50%;
+    }
+    to {
+      background-position: -200% 50%;
+    }
+  }
+  @keyframes rise-in {
+    from {
+      transform: translateY(110%);
+    }
+  }
+  @keyframes tee-in {
+    from {
+      opacity: 0;
+      transform: translateY(40px) scale(0.9);
+    }
+  }
+  @keyframes scroll-cue {
+    0% {
+      transform: scaleY(0);
+      transform-origin: top;
+    }
+    45% {
+      transform: scaleY(1);
+      transform-origin: top;
+    }
+    55% {
+      transform: scaleY(1);
+      transform-origin: bottom;
+    }
+    100% {
+      transform: scaleY(0);
+      transform-origin: bottom;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-1.2deg);
+    }
+    50% {
+      transform: translateY(-14px) rotate(1.2deg);
     }
   }
 }
@@ -44,16 +111,18 @@
   html {
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
   }
   body {
-    @apply bg-ink text-white antialiased;
+    @apply bg-ink font-sans text-white antialiased;
+    font-feature-settings: "ss01", "cv11";
   }
   :focus-visible {
-    outline: 2px solid var(--color-violet);
-    outline-offset: 2px;
+    outline: 2px solid var(--color-gold-400);
+    outline-offset: 3px;
   }
   ::selection {
-    background: var(--color-violet);
+    background: var(--color-gold-300);
     color: var(--color-ink);
   }
   input[type="number"]::-webkit-inner-spin-button,
@@ -66,41 +135,69 @@
   }
 }
 
-/* Titres condensés, en capitales */
+/* Grands titres : gras, serrés, en casse normale */
 @utility display {
-  font-weight: 800;
-  text-transform: uppercase;
-  line-height: 0.92;
+  font-weight: 650;
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+/* Mot mis en valeur : serif italique */
+@utility accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
   letter-spacing: -0.01em;
-  font-stretch: 72%;
+  padding-inline: 0.04em 0.08em;
+}
+
+/* Texte or métallique (dégradé découpé dans le texte) */
+@utility text-gold {
+  background-image: linear-gradient(
+    100deg,
+    #8a6526 0%,
+    #c99a47 16%,
+    #f5e2a6 32%,
+    #d7ad57 46%,
+    #9e732b 62%,
+    #e9cd85 80%,
+    #b3873b 100%
+  );
+  background-size: 200% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Or lisible sur fond crème (contraste suffisant pour du texte courant) */
+@utility text-gold-ink {
+  color: var(--color-gold-600);
 }
 
 /* Petites étiquettes */
 @utility eyebrow {
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
 }
 
-@utility btn {
-  display: inline-flex;
-  height: 3rem;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding-inline: 1.5rem;
-  font-size: 13px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  transition:
-    background-color 200ms,
-    color 200ms,
-    border-color 200ms;
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.4;
+/* Grain de pellicule sur les sections sombres */
+@utility grain {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-image: url("/brand/grain.webp");
+    background-size: 180px;
+    opacity: 0.05;
   }
 }
 
@@ -111,12 +208,104 @@
   }
 }
 
-@layer components {
-  .btn-primary {
-    @apply btn text-ink hover:bg-violet bg-white;
+/* Boutons « pilule » */
+@utility btn {
+  position: relative;
+  display: inline-flex;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  padding-inline: 1.6rem;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  transition:
+    background-color 250ms,
+    color 250ms,
+    border-color 250ms,
+    transform 250ms var(--ease-out-expo);
+  &:active:not(:disabled) {
+    transform: scale(0.98);
   }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+}
+
+@layer components {
+  /* Or plein, reflet qui traverse au survol */
+  .btn-gold {
+    @apply btn text-ink;
+    background-image: linear-gradient(100deg, #b88c3a, #e9cd85 45%, #d0a751 60%, #a87e31);
+    background-size: 200% 100%;
+    background-position: 100% 50%;
+    transition:
+      background-position 700ms var(--ease-out-expo),
+      transform 250ms var(--ease-out-expo);
+    &:hover:not(:disabled) {
+      background-position: 0% 50%;
+    }
+  }
+  /* Noir sur fond crème */
+  .btn-ink {
+    @apply btn bg-ink not-disabled:hover:bg-ink-3 not-disabled:hover:text-gold-200 text-white;
+  }
+  /* Crème sur fond noir */
+  .btn-light {
+    @apply btn bg-paper text-ink hover:bg-gold-200;
+  }
+  /* Contour, fond noir */
   .btn-outline {
-    @apply btn hover:text-ink border border-white/40 text-white hover:border-white hover:bg-white;
+    @apply btn hover:border-gold-400 hover:text-gold-200 border border-white/30 text-white;
+  }
+  /* Contour, fond crème */
+  .btn-outline-ink {
+    @apply btn border-ink/25 text-ink hover:border-ink hover:bg-ink border hover:text-white;
+  }
+  /* Fond crème avec halos dorés très doux (comme une lumière de studio) */
+  .bg-studio {
+    background-color: var(--color-paper);
+    background-image:
+      radial-gradient(42% 38% at 12% 8%, rgb(226 194 124 / 0.28), transparent 70%),
+      radial-gradient(36% 42% at 92% 88%, rgb(208 167 81 / 0.16), transparent 70%);
+  }
+}
+
+/* Cartes de la boutique : elles montent et apparaissent en entrant à l'écran.
+   Animation CSS liée au défilement (sans JavaScript), seulement si le navigateur la gère
+   et si la personne n'a pas demandé à réduire les animations. */
+@keyframes scroll-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(56px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-reveal {
+      animation: scroll-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+    /* Même effet, seulement sur grand écran (ex. photos empilées de la fiche produit) */
+    @media (min-width: 48rem) {
+      .scroll-reveal-md {
+        animation: scroll-reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+    }
   }
 }
 

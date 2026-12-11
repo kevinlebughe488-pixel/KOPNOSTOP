@@ -20,6 +20,7 @@ Version de simulation. Hypothèses validées en phase 1 :
 | ---------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Framework              | **Next.js 16 (App Router) + React 19 + TypeScript strict**                                                   | Un seul projet pour la boutique, le back-office et la logique serveur. Rendu serveur (rapide sur mobile, bon référencement), Server Actions pour les mutations admin sans API à maintenir. Déploiement natif sur Vercel. |
 | Styles                 | **Tailwind CSS 4**                                                                                           | Design sur mesure sans dépendre d'une bibliothèque de composants « générique ».                                                                                                                                          |
+| Animations             | **Motion** (`motion/react`, chargé en différé via `LazyMotion`) + animations CSS liées au défilement         | Effets liés au défilement (t-shirt qui se retourne, collection horizontale, zoom) sans alourdir les autres pages. Voir §9.                                                                                               |
 | Base de données        | **PostgreSQL** (local en développement, Supabase en production)                                              | Relationnel, contraintes d'intégrité (unicité des variantes, stock ≥ 0). Supabase fournit Postgres + stockage d'images sur l'offre gratuite.                                                                             |
 | Accès aux données      | **Drizzle ORM** + driver `postgres`                                                                          | Schéma en TypeScript, migrations SQL lisibles, léger (pas de moteur binaire), compatible avec le pooler Supabase.                                                                                                        |
 | Validation             | **Zod**                                                                                                      | Mêmes règles de validation pour les formulaires, les actions serveur et le panier.                                                                                                                                       |
@@ -156,14 +157,14 @@ Points clés :
 
 ### Publiques
 
-| Route             | Contenu                                                                                            |
-| ----------------- | -------------------------------------------------------------------------------------------------- |
-| `/`               | Accueil : visuel d'ouverture, sélection de produits, bandeau de slogans, présentation de la marque |
-| `/boutique`       | Catalogue. Paramètres d'URL : `q` (recherche), `couleur`, `taille`, `dispo=1`                      |
-| `/produit/[slug]` | Fiche produit : galerie, couleur → tailles disponibles, quantité plafonnée au stock                |
-| `/panier`         | Panier : modifier les quantités, supprimer                                                         |
-| `/commande`       | Récapitulatif vérifié par le serveur + infos de livraison facultatives + bouton WhatsApp           |
-| `/media/[...key]` | Images en développement (stockage local)                                                           |
+| Route             | Contenu                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------ |
+| `/`               | Accueil animé au défilement : t-shirt qui se retourne, slogans, collection horizontale, zoom dos |
+| `/boutique`       | Catalogue. Paramètres d'URL : `q` (recherche), `couleur`, `taille`, `dispo=1`                    |
+| `/produit/[slug]` | Fiche produit : galerie, couleur → tailles disponibles, quantité plafonnée au stock              |
+| `/panier`         | Panier : modifier les quantités, supprimer                                                       |
+| `/commande`       | Récapitulatif vérifié par le serveur + infos de livraison facultatives + bouton WhatsApp         |
+| `/media/[...key]` | Images en développement (stockage local)                                                         |
 
 ### Administration (toutes protégées côté serveur)
 
@@ -233,3 +234,28 @@ Parcours admin : connexion → tableau de bord (ruptures visibles) → produit �
 ## 8. Limite connue pour le déploiement
 
 L'organisation Supabase connectée a déjà **2 projets actifs**, le maximum de l'offre gratuite. Un projet KOPNOSTOP nécessitera de mettre en pause un projet existant, de passer à une offre payante, ou d'utiliser un autre Postgres (Neon via Vercel, par exemple). La simulation tourne en local en attendant ; le code ne dépend que d'une `DATABASE_URL` Postgres standard. Procédure complète : [DEPLOIEMENT.md](DEPLOIEMENT.md).
+
+## 9. Direction artistique, animations et images
+
+**Couleurs et typographies** (`src/app/globals.css`). Fond noir `#0b0b0b` pour l'accueil, l'en-tête et le pied de page ; crème `#f3efe6` pour la boutique, la fiche produit, le panier et le récapitulatif. L'or (`gold-100` → `gold-700`) est réservé aux mots mis en valeur, aux prix et aux boutons d'action : dégradé métallique (`text-gold`) sur fond noir, or foncé lisible (`text-gold-ink`, contraste ≈ 5:1) sur fond crème. Titres en Geist, mots en or en Instrument Serif italique.
+
+**Animations**
+
+| Où                          | Effet                                                                                          |
+| --------------------------- | ---------------------------------------------------------------------------------------------- |
+| Accueil — ouverture         | Section épinglée : le t-shirt noir se retourne en t-shirt blanc, les lettres du nom s'écartent |
+| Accueil — slogans           | Deux bandeaux croisés dont la vitesse et l'inclinaison suivent celles du défilement            |
+| Accueil — collection        | Défilement vertical transformé en défilement horizontal, photos en parallaxe                   |
+| Accueil — « Time is money » | Une fenêtre s'ouvre en plein écran sur le dos du t-shirt                                       |
+| Accueil — manifeste, étapes | Mots qui s'allument un à un ; cartes qui s'empilent                                            |
+| Boutique, fiche produit     | Cartes et photos qui montent à l'écran (CSS `animation-timeline: view()`, sans JavaScript)     |
+| Partout                     | Fine ligne dorée de progression sous l'en-tête                                                 |
+
+Garde-fous : seules `transform`, `opacity` et `clip-path` sont animées ; si l'appareil demande moins d'animations (`prefers-reduced-motion`), chaque section affiche une version fixe ; sans JavaScript, une feuille de style `<noscript>` révèle tout le contenu ; les entrées visibles au chargement sont en CSS pour ne pas attendre le JavaScript.
+
+**Images**
+
+- Chaque `<Image>` déclare `sizes` selon sa largeur réellement affichée : le navigateur télécharge la plus petite version nette pour l'écran (AVIF/WebP, qualité 75).
+- Les photos produits sont stockées en WebP jusqu'à 2000 × 2500 px. Sur ordinateur, la loupe de la fiche produit charge la version haute définition (qualité 85) au premier survol seulement, et ne grossit jamais au-delà des pixels réels de la photo.
+- Le back-office prévient si une photo envoyée fait moins de 1200 px de large.
+- Les visuels fixes de l'accueil (`public/brand`) sont générés par `node scripts/brand-assets.mjs` à partir de `seed-assets/` : détourage du fond uni, export WebP.

@@ -27,6 +27,8 @@ const nextConfig: NextConfig = {
   },
   images: {
     formats: ["image/avif", "image/webp"],
+    // 75 partout ; 85 pour la loupe de la fiche produit (détails nets en gros plan)
+    qualities: [75, 85],
     localPatterns: [{ pathname: "/media/**" }, { pathname: "/brand/**" }],
     remotePatterns: supabaseHost
       ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]

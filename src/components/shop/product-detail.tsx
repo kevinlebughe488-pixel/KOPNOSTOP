@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MinusIcon, PlusIcon, WhatsappIcon } from "@/components/ui/icons";
@@ -8,6 +7,7 @@ import { MAX_QTY_PER_LINE } from "@/lib/cart";
 import { formatPrice } from "@/lib/money";
 import type { CatalogProduct } from "@/lib/server/catalog";
 import { useCart } from "./cart-provider";
+import { ProductGallery } from "./product-gallery";
 
 const LOW_STOCK = 3;
 
@@ -17,7 +17,6 @@ export function ProductDetail({ product }: { product: CatalogProduct }) {
   const [colorId, setColorId] = useState<string | undefined>(defaultColor?.id);
   const [sizeId, setSizeId] = useState<string | null>(null);
   const [rawQty, setQty] = useState(1);
-  const [slide, setSlide] = useState(0);
   const ctaRef = useRef<HTMLDivElement>(null);
   const [ctaVisible, setCtaVisible] = useState(true);
 
@@ -37,7 +36,6 @@ export function ProductDetail({ product }: { product: CatalogProduct }) {
   // Changement de couleur : on garde la taille si elle existe en stock dans la nouvelle couleur
   const selectColor = (id: string) => {
     setColorId(id);
-    setSlide(0);
     const v = variantOf(id, sizeId);
     if (!v || v.stock <= 0) setSizeId(null);
     setQty(1);
@@ -77,197 +75,206 @@ export function ProductDetail({ product }: { product: CatalogProduct }) {
     setQty(1);
   };
 
+  // Entrée en cascade des blocs d'information (animation CSS, sans attendre JavaScript)
+  const fade = (i: number) => ({ animationDelay: `${0.06 + i * 0.07}s` });
+
   return (
-    <div className="mx-auto max-w-[1400px] md:grid md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:gap-10 md:px-8 md:pt-8 lg:gap-16">
-      {/* Galerie : carrousel sur mobile, photos empilées sur ordinateur */}
-      <div>
-        <div
-          className="flex snap-x snap-mandatory overflow-x-auto md:grid md:gap-3 md:overflow-visible"
-          onScroll={(e) => {
-            const el = e.currentTarget;
-            setSlide(Math.round(el.scrollLeft / el.clientWidth));
-          }}
-          data-testid="gallery"
-        >
-          {images.length === 0 && (
-            <div className="bg-tile grid aspect-[4/5] w-full shrink-0 place-items-center text-sm text-white/50">
-              Photo à venir
+    <div className="bg-paper text-ink">
+      <div className="mx-auto max-w-[1440px] md:grid md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:gap-10 md:px-8 md:pt-8 md:pb-28 lg:gap-20">
+        <ProductGallery key={colorId ?? "toutes"} images={images} />
+
+        {/* Informations et choix */}
+        <div className="px-4 pt-7 pb-16 md:sticky md:top-28 md:self-start md:px-0 md:pt-2 md:pb-0">
+          <nav
+            className="eyebrow text-stone animate-fade-up"
+            aria-label="Fil d'Ariane"
+            style={fade(0)}
+          >
+            <Link href="/boutique" className="hover:text-ink transition-colors">
+              Boutique
+            </Link>{" "}
+            <span aria-hidden="true">/</span> <span className="text-ink/70">{product.name}</span>
+          </nav>
+          <h1
+            className="display animate-fade-up mt-4 text-[2.9rem] md:text-5xl lg:text-6xl"
+            style={fade(1)}
+          >
+            {product.name}
+          </h1>
+          <p
+            className="text-gold-ink animate-fade-up mt-3 text-2xl font-medium tabular-nums"
+            style={fade(2)}
+            data-testid="price"
+          >
+            {formatPrice(product.priceCents)}
+          </p>
+
+          <div
+            className="border-ink/10 animate-fade-up mt-7 space-y-7 border-t pt-7"
+            style={fade(3)}
+          >
+            {/* Couleur */}
+            {product.colors.length > 0 && (
+              <fieldset>
+                <legend className="eyebrow text-stone">
+                  Couleur <span className="text-ink ml-1">{color?.name}</span>
+                </legend>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {product.colors.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => selectColor(c.id)}
+                      aria-pressed={c.id === colorId}
+                      aria-label={`${c.name}${c.inStock ? "" : " (épuisé)"}`}
+                      className={`relative grid h-12 w-12 place-items-center overflow-hidden rounded-full border transition-colors ${
+                        c.id === colorId ? "border-ink" : "hover:border-ink/30 border-transparent"
+                      }`}
+                    >
+                      <span
+                        className="ring-ink/15 h-9 w-9 rounded-full ring-1 ring-inset"
+                        style={{ backgroundColor: c.hex }}
+                      />
+                      {!c.inStock && (
+                        <span
+                          aria-hidden="true"
+                          className="bg-ink/60 absolute h-px w-[70%] -rotate-45"
+                        />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+
+            {/* Taille */}
+            {product.sizes.length > 0 && (
+              <fieldset>
+                <legend className="eyebrow text-stone">Taille</legend>
+                <div className="mt-3 grid grid-cols-5 gap-2" data-testid="sizes">
+                  {product.sizes.map((s) => {
+                    const v = variantOf(colorId, s.id);
+                    const out = !v || v.stock <= 0;
+                    const on = s.id === sizeId;
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        disabled={out}
+                        onClick={() => {
+                          setSizeId(s.id);
+                          setQty(1);
+                        }}
+                        aria-pressed={on}
+                        aria-label={`Taille ${s.label}${out ? " (indisponible)" : ""}`}
+                        className={`h-12 border text-[13px] font-semibold transition-colors ${
+                          on
+                            ? "border-ink bg-ink text-paper"
+                            : out
+                              ? "border-ink/10 text-ink/25 cursor-not-allowed line-through"
+                              : "border-ink/20 hover:border-ink"
+                        }`}
+                      >
+                        {s.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p
+                  className="mt-3 flex min-h-5 flex-wrap items-center gap-x-2 text-[13px]"
+                  aria-live="polite"
+                  data-testid="stock-info"
+                >
+                  {variant && variant.stock > 0 && variant.stock <= LOW_STOCK && (
+                    <span className="text-gold-ink flex items-center gap-2 font-medium">
+                      <span
+                        aria-hidden="true"
+                        className="bg-gold-500 h-1.5 w-1.5 animate-pulse rounded-full"
+                      />
+                      Plus que {variant.stock} en stock
+                    </span>
+                  )}
+                  {variant && variant.stock > LOW_STOCK && (
+                    <span className="text-stone flex items-center gap-2">
+                      <span aria-hidden="true" className="bg-ink/40 h-1.5 w-1.5 rounded-full" />
+                      En stock
+                    </span>
+                  )}
+                  {inCart > 0 && (
+                    <span className="text-stone"> · {inCart} déjà dans ton panier</span>
+                  )}
+                </p>
+              </fieldset>
+            )}
+          </div>
+
+          {/* Quantité + ajout */}
+          <div className="animate-fade-up mt-5" style={fade(4)}>
+            <div className="flex items-center justify-between gap-4">
+              <span className="eyebrow text-stone">Quantité</span>
+              <div className="border-ink/15 flex h-11 items-center rounded-full border p-1">
+                <button
+                  type="button"
+                  className="hover:bg-ink/5 grid h-9 w-9 place-items-center rounded-full transition-colors disabled:opacity-30 disabled:hover:bg-transparent"
+                  onClick={() => setQty(Math.max(1, qty - 1))}
+                  disabled={qty <= 1}
+                  aria-label="Diminuer la quantité"
+                >
+                  <MinusIcon size={15} />
+                </button>
+                <span
+                  className="w-8 text-center text-sm font-semibold tabular-nums"
+                  data-testid="qty"
+                >
+                  {qty}
+                </span>
+                <button
+                  type="button"
+                  className="hover:bg-ink/5 grid h-9 w-9 place-items-center rounded-full transition-colors disabled:opacity-30 disabled:hover:bg-transparent"
+                  onClick={() => setQty(Math.min(available, qty + 1))}
+                  disabled={!variant || qty >= available}
+                  aria-label="Augmenter la quantité"
+                >
+                  <PlusIcon size={15} />
+                </button>
+              </div>
+            </div>
+
+            <div ref={ctaRef} className="mt-4">
+              <button
+                type="button"
+                onClick={addToCart}
+                disabled={ctaDisabled}
+                className="btn-ink h-14 w-full px-5 text-center leading-tight whitespace-normal"
+                data-testid="add-to-cart"
+              >
+                {ctaLabel}
+              </button>
+            </div>
+
+            <p className="text-stone mt-4 flex items-center justify-center gap-2 text-xs">
+              <WhatsappIcon size={14} /> Commande finalisée sur WhatsApp · aucun paiement en ligne
+            </p>
+          </div>
+
+          {product.description && (
+            <div className="border-ink/10 animate-fade-up mt-10 border-t pt-7" style={fade(5)}>
+              <h2 className="eyebrow text-stone">Description</h2>
+              <div className="text-ink/80 mt-3 space-y-3 text-[15px] leading-relaxed">
+                {product.description.split(/\n{2,}/).map((para, i) => (
+                  <p key={i} className="whitespace-pre-line">
+                    {para}
+                  </p>
+                ))}
+              </div>
             </div>
           )}
-          {images.map((img, i) => (
-            <div
-              key={img.url + i}
-              className="bg-tile relative aspect-[4/5] w-full shrink-0 snap-center"
-            >
-              <Image
-                src={img.url}
-                alt={img.alt}
-                fill
-                loading={i === 0 ? "eager" : "lazy"}
-                sizes="(min-width: 768px) 58vw, 100vw"
-                className="object-cover"
-              />
-            </div>
-          ))}
         </div>
-        {images.length > 1 && (
-          <div className="mt-3 flex justify-center gap-1.5 md:hidden" aria-hidden="true">
-            {images.map((_, i) => (
-              <span
-                key={i}
-                className={`h-1 w-5 transition-colors ${i === slide ? "bg-white" : "bg-white/25"}`}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Informations et choix */}
-      <div className="px-4 pt-6 pb-16 md:sticky md:top-28 md:self-start md:px-0 md:pt-0">
-        <nav className="eyebrow text-mute" aria-label="Fil d'Ariane">
-          <Link href="/boutique" className="hover:text-white">
-            Boutique
-          </Link>{" "}
-          / <span className="text-white/60">{product.name}</span>
-        </nav>
-        <h1 className="display mt-3 text-5xl md:text-6xl">{product.name}</h1>
-        <p className="mt-3 text-xl" data-testid="price">
-          {formatPrice(product.priceCents)}
-        </p>
-
-        {/* Couleur */}
-        {product.colors.length > 0 && (
-          <fieldset className="mt-8">
-            <legend className="eyebrow text-mute">
-              Couleur : <span className="text-white">{color?.name}</span>
-            </legend>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {product.colors.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => selectColor(c.id)}
-                  aria-pressed={c.id === colorId}
-                  aria-label={`${c.name}${c.inStock ? "" : " (épuisé)"}`}
-                  className={`relative grid h-11 w-11 place-items-center border transition-colors ${
-                    c.id === colorId ? "border-white" : "border-line hover:border-white/60"
-                  }`}
-                >
-                  <span
-                    className="h-7 w-7 border border-white/30"
-                    style={{ backgroundColor: c.hex }}
-                  />
-                  {!c.inStock && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute h-px w-[140%] rotate-45 bg-white/70"
-                    />
-                  )}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        )}
-
-        {/* Taille */}
-        {product.sizes.length > 0 && (
-          <fieldset className="mt-7">
-            <legend className="eyebrow text-mute">Taille</legend>
-            <div className="mt-3 grid grid-cols-5 gap-2" data-testid="sizes">
-              {product.sizes.map((s) => {
-                const v = variantOf(colorId, s.id);
-                const out = !v || v.stock <= 0;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    disabled={out}
-                    onClick={() => {
-                      setSizeId(s.id);
-                      setQty(1);
-                    }}
-                    aria-pressed={s.id === sizeId}
-                    aria-label={`Taille ${s.label}${out ? " (indisponible)" : ""}`}
-                    className={`h-12 border text-sm font-semibold transition-colors ${
-                      s.id === sizeId
-                        ? "text-ink border-white bg-white"
-                        : out
-                          ? "border-line cursor-not-allowed text-white/25 line-through"
-                          : "border-line hover:border-white"
-                    }`}
-                  >
-                    {s.label}
-                  </button>
-                );
-              })}
-            </div>
-            <p className="mt-3 min-h-5 text-sm" aria-live="polite" data-testid="stock-info">
-              {variant && variant.stock > 0 && variant.stock <= LOW_STOCK && (
-                <span className="text-violet">Plus que {variant.stock} en stock</span>
-              )}
-              {variant && variant.stock > LOW_STOCK && <span className="text-mute">En stock</span>}
-              {inCart > 0 && <span className="text-mute"> · {inCart} déjà dans ton panier</span>}
-            </p>
-          </fieldset>
-        )}
-
-        {/* Quantité + ajout */}
-        <div ref={ctaRef} className="mt-4 flex gap-2">
-          <div className="border-line flex h-12 items-center border">
-            <button
-              type="button"
-              className="grid h-full w-11 place-items-center disabled:opacity-30"
-              onClick={() => setQty(Math.max(1, qty - 1))}
-              disabled={qty <= 1}
-              aria-label="Diminuer la quantité"
-            >
-              <MinusIcon size={16} />
-            </button>
-            <span className="w-8 text-center text-sm font-semibold tabular-nums" data-testid="qty">
-              {qty}
-            </span>
-            <button
-              type="button"
-              className="grid h-full w-11 place-items-center disabled:opacity-30"
-              onClick={() => setQty(Math.min(available, qty + 1))}
-              disabled={!variant || qty >= available}
-              aria-label="Augmenter la quantité"
-            >
-              <PlusIcon size={16} />
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={addToCart}
-            disabled={ctaDisabled}
-            className="btn-primary flex-1 px-3 text-[12px]"
-            data-testid="add-to-cart"
-          >
-            {ctaLabel}
-          </button>
-        </div>
-
-        <p className="text-mute mt-4 flex items-center gap-2 text-xs">
-          <WhatsappIcon size={14} /> Commande finalisée sur WhatsApp · aucun paiement en ligne
-        </p>
-
-        {product.description && (
-          <div className="border-line mt-10 border-t pt-6">
-            <h2 className="eyebrow text-mute">Description</h2>
-            <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-white/80">
-              {product.description.split(/\n{2,}/).map((para, i) => (
-                <p key={i} className="whitespace-pre-line">
-                  {para}
-                </p>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Barre d'achat fixe (mobile) */}
       <div
-        className={`border-line bg-ink/95 fixed inset-x-0 bottom-0 z-30 border-t p-3 backdrop-blur transition-transform duration-300 md:hidden ${
+        className={`border-ink/10 bg-paper/95 fixed inset-x-0 bottom-0 z-30 border-t p-3 backdrop-blur transition-transform duration-300 md:hidden ${
           ctaVisible || cart.lastAdded ? "translate-y-full" : "translate-y-0"
         }`}
       >
@@ -279,7 +286,7 @@ export function ProductDetail({ product }: { product: CatalogProduct }) {
               : ctaRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })
           }
           disabled={ctaDisabled && Boolean(variant)}
-          className="btn-primary w-full text-[12px]"
+          className="btn-ink h-13 w-full px-4 text-center leading-tight whitespace-normal"
           tabIndex={ctaVisible ? -1 : 0}
         >
           {variant ? ctaLabel : "Choisir une taille"}

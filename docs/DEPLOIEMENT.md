@@ -138,7 +138,7 @@ Les migrations se lancent avec l'utilisateur principal `postgres` (chaîne _Sess
 ## Sauvegardes et limites de l'offre gratuite
 
 - Supabase **met en pause les projets gratuits inactifs** après une période sans activité (une semaine selon les conditions actuelles). Le site devient alors indisponible jusqu'à la réactivation manuelle depuis le tableau de bord. Pour une boutique réelle, une offre payante évite ce risque et inclut des sauvegardes quotidiennes.
-- Les photos sont converties en WebP de 1600 px maximum (environ 100 à 300 Ko chacune) : l'offre gratuite suffit largement pour un catalogue de T-shirts.
+- Les photos sont converties en WebP de 2000 × 2500 px maximum (environ 150 à 500 Ko chacune) : l'offre gratuite suffit largement pour un catalogue de T-shirts. Le site sert ensuite des versions plus légères adaptées à chaque écran.
 
 ## Sécurité — récapitulatif
 

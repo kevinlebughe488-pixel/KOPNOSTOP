@@ -15,8 +15,22 @@ import { buttonClass, FormMessage, inputClass } from "./ui";
 type Img = { id: string; url: string; colorId: string | null };
 type Color = { id: string; name: string };
 
-const MAX_SIDE = 2400;
+const MAX_SIDE = 2500;
 const TARGET_BYTES = 3.5 * 1024 * 1024;
+/** En dessous de cette largeur, la photo paraîtra floue en grand (ordinateur, écran Retina, loupe). */
+const SHARP_WIDTH = 1200;
+
+/** Largeur réelle de la photo, si le navigateur sait la lire. */
+async function widthOf(file: File): Promise<number | null> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const w = bitmap.width;
+    bitmap.close();
+    return w;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Les photos de téléphone dépassent souvent 4 Mo : on les réduit dans le navigateur
@@ -70,6 +84,12 @@ export function ImageManager({
     let ok = true;
     for (const [i, original] of list.entries()) {
       setProgress(`Envoi ${i + 1}/${list.length}…`);
+      const width = await widthOf(original);
+      if (width !== null && width < SHARP_WIDTH) {
+        messages.push(
+          `${original.name} : ${width} px de large seulement, la photo risque d'être floue en grand (2000 px conseillés).`,
+        );
+      }
       const fd = new FormData();
       fd.set("productId", productId);
       fd.set("colorId", uploadColor);
@@ -202,7 +222,8 @@ export function ImageManager({
             {progress ?? "Ajouter des photos"}
           </label>
           <p className="mt-1.5 text-xs text-zinc-500">
-            JPEG, PNG, WebP ou HEIC. Converties automatiquement en WebP 1600 px.
+            JPEG, PNG, WebP ou HEIC, en portrait 4:5 (idéalement 2000 × 2500 px). Converties
+            automatiquement en WebP, 2000 px de large au maximum.
           </p>
         </div>
       </div>

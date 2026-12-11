@@ -1,28 +1,34 @@
 import Link from "next/link";
-import { InstagramIcon, WhatsappIcon } from "@/components/ui/icons";
+import { ArrowRightIcon, InstagramIcon, WhatsappIcon } from "@/components/ui/icons";
 import type { ShopSettings } from "@/lib/server/catalog";
-import { Logo } from "./header";
+import { FooterWordmark } from "./footer-wordmark";
+
+const linkClass =
+  "text-white/70 transition-colors hover:text-gold-200 inline-flex items-center gap-2";
 
 export function SiteFooter({ settings }: { settings: ShopSettings }) {
   return (
-    <footer className="border-line bg-ink border-t">
-      <div className="mx-auto grid max-w-[1400px] gap-10 px-4 py-14 md:grid-cols-[1.4fr_1fr_1fr] md:px-8">
+    <footer className="bg-ink grain border-t border-white/[0.07]">
+      <div className="relative z-10 mx-auto grid max-w-[1440px] gap-12 px-4 pt-16 pb-10 md:grid-cols-[1.4fr_1fr_1fr] md:px-8 md:pt-24">
         <div>
-          <Logo className="w-[150px]" />
-          {settings.tagline && (
-            <p className="text-mute mt-4 max-w-xs text-sm">{settings.tagline}</p>
-          )}
+          <p className="eyebrow text-gold-300">{settings.shopName}</p>
+          <p className="display mt-5 max-w-md text-3xl md:text-[2.6rem]">
+            {settings.tagline || "Ne jamais trahir ton boulot."}
+          </p>
+          <Link href="/boutique" className="btn-gold mt-8">
+            Voir la boutique <ArrowRightIcon size={15} />
+          </Link>
         </div>
         <div>
           <p className="eyebrow text-mute">Boutique</p>
-          <ul className="mt-4 space-y-2 text-sm">
+          <ul className="mt-5 space-y-3 text-[15px]">
             <li>
-              <Link href="/boutique" className="hover:text-violet">
+              <Link href="/boutique" className={linkClass}>
                 Tous les T-shirts
               </Link>
             </li>
             <li>
-              <Link href="/panier" className="hover:text-violet">
+              <Link href="/panier" className={linkClass}>
                 Panier
               </Link>
             </li>
@@ -30,9 +36,9 @@ export function SiteFooter({ settings }: { settings: ShopSettings }) {
         </div>
         <div>
           <p className="eyebrow text-mute">Contact</p>
-          <ul className="mt-4 space-y-2 text-sm">
-            <li className="flex items-center gap-2">
-              <WhatsappIcon size={16} /> Commandes sur WhatsApp
+          <ul className="mt-5 space-y-3 text-[15px]">
+            <li className="inline-flex items-center gap-2 text-white/70">
+              <WhatsappIcon size={16} className="text-gold-300" /> Commandes sur WhatsApp
             </li>
             {settings.instagramHandle && (
               <li>
@@ -40,7 +46,7 @@ export function SiteFooter({ settings }: { settings: ShopSettings }) {
                   href={`https://instagram.com/${settings.instagramHandle}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-violet flex items-center gap-2"
+                  className={linkClass}
                 >
                   <InstagramIcon size={16} /> @{settings.instagramHandle}
                 </a>
@@ -49,8 +55,13 @@ export function SiteFooter({ settings }: { settings: ShopSettings }) {
           </ul>
         </div>
       </div>
-      <div className="border-line border-t">
-        <p className="text-mute mx-auto max-w-[1400px] px-4 py-5 text-[11px] tracking-wider uppercase md:px-8">
+
+      <div className="relative z-10">
+        <FooterWordmark />
+      </div>
+
+      <div className="border-line relative z-10 border-t">
+        <p className="text-mute mx-auto max-w-[1440px] px-4 py-5 text-[11px] tracking-wider uppercase md:px-8">
           © {settings.shopName} — Paiement et livraison convenus sur WhatsApp
         </p>
       </div>

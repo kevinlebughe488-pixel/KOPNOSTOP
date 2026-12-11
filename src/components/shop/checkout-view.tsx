@@ -71,7 +71,7 @@ export function CheckoutView({
 
   if (error) {
     return (
-      <p className="text-mute mt-10">
+      <p className="text-stone mt-10">
         Impossible de vérifier le panier. Vérifie ta connexion et recharge la page.
       </p>
     );
@@ -87,9 +87,9 @@ export function CheckoutView({
     return (
       <div className="mt-10">
         <CartNotices notices={notices} onDismiss={dismissNotices} />
-        <div className="border-line border px-6 py-16 text-center">
-          <p className="text-lg font-semibold">Ton panier est vide.</p>
-          <Link href="/boutique" className="btn-primary mt-8">
+        <div className="border-ink/10 bg-paper/60 border px-6 py-20 text-center md:py-24">
+          <p className="display text-3xl md:text-4xl">Ton panier est vide.</p>
+          <Link href="/boutique" className="btn-ink mt-9">
             Voir la boutique
           </Link>
         </div>
@@ -112,18 +112,18 @@ export function CheckoutView({
   };
 
   const input =
-    "w-full border border-line bg-ink-2 px-4 text-[15px] outline-none transition-colors placeholder:text-white/30 focus:border-white";
+    "w-full border border-ink/15 bg-white/55 px-4 text-[15px] text-ink outline-none transition-colors placeholder:text-stone/60 hover:border-ink/30 focus:border-ink focus:bg-white/80";
 
   return (
-    <div className="mt-10 grid gap-12 md:grid-cols-[1fr_400px] md:gap-14">
+    <div className="mt-8 grid gap-12 md:mt-10 md:grid-cols-[minmax(0,1fr)_400px] md:gap-14 lg:gap-20">
       <div>
         <CartNotices notices={notices} onDismiss={dismissNotices} />
 
         <section aria-labelledby="delivery-title">
-          <h2 id="delivery-title" className="text-lg font-semibold">
+          <h2 id="delivery-title" className="display text-2xl md:text-3xl">
             Informations de livraison
           </h2>
-          <p className="text-mute mt-1 text-sm">
+          <p className="text-stone mt-2 text-sm">
             Facultatif. Ces informations sont ajoutées à ton message, rien n&apos;est enregistré sur
             le site.
           </p>
@@ -133,7 +133,7 @@ export function CheckoutView({
                 key={f.name}
                 className={f.multiline || f.name === "address" ? "sm:col-span-2" : ""}
               >
-                <span className="eyebrow text-mute">{f.label}</span>
+                <span className="eyebrow text-stone">{f.label}</span>
                 {f.multiline ? (
                   <textarea
                     name={f.name}
@@ -162,31 +162,33 @@ export function CheckoutView({
 
         <section aria-labelledby="preview-title" className="mt-12">
           <div className="flex items-center justify-between gap-4">
-            <h2 id="preview-title" className="text-lg font-semibold">
+            <h2 id="preview-title" className="display text-2xl md:text-3xl">
               Aperçu du message
             </h2>
             <button
               type="button"
               onClick={copy}
-              className="eyebrow text-mute flex items-center gap-1.5 hover:text-white"
+              className="eyebrow text-stone hover:text-ink flex items-center gap-1.5 transition-colors"
             >
               {copied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
               {copied ? "Copié" : "Copier"}
             </button>
           </div>
+          {/* Présenté comme une bulle de message envoyé */}
           <pre
-            className="border-line bg-ink-2 mt-4 max-h-80 overflow-auto border p-4 font-sans text-[13px] leading-relaxed whitespace-pre-wrap text-white/85"
+            className="bg-ink mt-5 max-h-80 overflow-auto rounded-[22px] rounded-tr-md p-5 font-sans text-[13px] leading-relaxed whitespace-pre-wrap text-white/90 shadow-[0_18px_40px_-18px_rgb(0_0_0/0.45)]"
             data-testid="message-preview"
           >
             {message}
           </pre>
-          <p className="text-mute mt-2 text-xs">
+          <p className="text-stone mt-3 text-xs">
             Tu pourras encore modifier ce message dans WhatsApp avant de l&apos;envoyer.
           </p>
         </section>
       </div>
 
-      <aside className="border-line h-fit border p-6 md:sticky md:top-28">
+      {/* Carte noire : contenu de la commande, total en or et envoi sur WhatsApp */}
+      <aside className="bg-ink h-fit p-6 text-white md:sticky md:top-28 md:p-8">
         <h2 className="eyebrow text-mute">Ta commande</h2>
         <ul className="divide-line mt-2 divide-y">
           {lines.map((line) => (
@@ -198,9 +200,9 @@ export function CheckoutView({
             <dt className="text-mute">Livraison</dt>
             <dd className="text-right">À convenir</dd>
           </div>
-          <div className="flex justify-between text-base font-semibold">
-            <dt>Total</dt>
-            <dd className="tabular-nums" data-testid="checkout-total">
+          <div className="flex items-baseline justify-between gap-4 pt-2">
+            <dt className="font-semibold">Total</dt>
+            <dd className="display text-gold text-4xl tabular-nums" data-testid="checkout-total">
               {formatPrice(total)}
             </dd>
           </div>
@@ -212,13 +214,13 @@ export function CheckoutView({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setSent(true)}
-            className="btn text-ink hover:bg-violet mt-6 w-full bg-white"
+            className="btn-gold mt-7 w-full"
             data-testid="whatsapp-button"
           >
             <WhatsappIcon size={18} /> Commander sur WhatsApp
           </a>
         ) : (
-          <div className="border-line text-mute mt-6 border p-4 text-sm" role="note">
+          <div className="border-line text-mute mt-7 border p-4 text-sm" role="note">
             La commande WhatsApp n&apos;est pas encore configurée par la boutique. Tu peux copier
             ton message en attendant.
           </div>

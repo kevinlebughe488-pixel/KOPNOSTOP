@@ -35,12 +35,16 @@ async function ProductContent({ params }: Pick<PageProps<"/produit/[slug]">, "pa
 
 function ProductSkeleton() {
   return (
-    <div className="mx-auto max-w-[1400px] animate-pulse md:grid md:grid-cols-[1.35fr_1fr] md:gap-16 md:px-8 md:pt-8">
-      <div className="bg-ink-2 aspect-[4/5]" />
-      <div className="space-y-4 px-4 pt-6 md:px-0">
-        <div className="bg-ink-2 h-12 w-2/3" />
-        <div className="bg-ink-2 h-6 w-24" />
-        <div className="bg-ink-2 h-12" />
+    <div className="bg-paper">
+      <div className="mx-auto max-w-[1440px] animate-pulse md:grid md:grid-cols-[1.25fr_1fr] md:gap-10 md:px-8 md:pt-8 md:pb-28 lg:gap-20">
+        <div className="bg-paper-2 aspect-[4/5]" />
+        <div className="space-y-4 px-4 pt-7 pb-16 md:px-0 md:pt-2">
+          <div className="bg-paper-2 h-3 w-32" />
+          <div className="bg-paper-2 h-12 w-2/3" />
+          <div className="bg-paper-2 h-7 w-20" />
+          <div className="bg-paper-2 mt-8 h-12" />
+          <div className="bg-paper-2 h-14" />
+        </div>
       </div>
     </div>
   );

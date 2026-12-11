@@ -94,7 +94,7 @@ Ensuite :
 - Le menu sous chaque photo change sa couleur. Quand le client choisit « Blanc », il voit les photos associées au blanc (et celles « Toutes couleurs »).
 - **Supprimer** retire la photo définitivement.
 
-Conseil : des photos verticales (format portrait, par exemple 1600 × 2000 px) sur fond uni rendent le mieux.
+Conseil : des photos verticales (format portrait 4:5, idéalement 2000 × 2500 px) sur fond uni rendent le mieux. En dessous de 1200 px de large, le back-office affiche un avertissement : la photo risquerait d'être floue en grand (ordinateur, loupe de la fiche produit).
 
 ### 4. La mise en ligne
 

@@ -60,6 +60,10 @@ Les photos envoyées en local sont stockées dans `.uploads/` (ignoré par Git).
 
 Les tests e2e utilisent une base **séparée** dont le nom doit contenir « test » (par défaut `postgres://kopnostop:kopnostop_dev@localhost:5432/kopnostop_test`, modifiable via `E2E_DATABASE_URL`). Ils la migrent, la remplissent, construisent le site en mode production puis le lancent sur le port 3100. Créez la base une fois : `createdb kopnostop_test`. Les captures d'écran sont enregistrées dans `test-results/captures/`.
 
+## Direction artistique
+
+« Noir, crème & or » : des sections noires et des pages crème qui alternent, l'or réservé aux mots importants (serif italique) et aux boutons d'action. Les animations au défilement utilisent **Motion** (chargé en différé) et des animations CSS ; elles se désactivent si l'appareil demande moins d'animations, et le contenu reste lisible sans JavaScript. Détails : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#9-direction-artistique-animations-et-images).
+
 ## Organisation du code
 
 ```
@@ -67,14 +71,15 @@ src/
   app/(shop)/        pages publiques : accueil, boutique, produit, panier, commande
   app/admin/         back-office : connexion, pages protégées, actions serveur
   app/media/         service des photos en stockage local (développement)
-  components/        composants boutique (shop/) et back-office (admin/)
+  components/        composants boutique (shop/), accueil animé (home/), animations (motion/), back-office (admin/)
   db/                schéma Drizzle, connexion, données de démonstration
   lib/               logique métier : prix, panier, WhatsApp, filtres, auth, stockage
   lib/server/        lectures en base (catalogue mis en cache, back-office)
   proxy.ts           premier filtre /admin (la vraie vérification est côté serveur)
 drizzle/             migrations SQL
 supabase/functions/  fonction Supabase « photos » (envoi et suppression des photos)
-scripts/             création du compte administrateur
+public/brand/        visuels fixes de l'accueil (t-shirts détourés, détail du dos, grain, logo)
+scripts/             création du compte administrateur ; brand-assets.mjs régénère public/brand
 e2e/, tests/         tests de bout en bout et unitaires
 ```
 
